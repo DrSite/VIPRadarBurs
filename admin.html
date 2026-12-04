@@ -3,43 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل مدیریت لایسنس‌ها</title>
+  <title>داشبورد مدیریت اشتراک Pro &amp; ProMax</title>
   <style>
-    body { margin: 0; font-family: Tahoma, system-ui, sans-serif; background: #f8fafc; color: #0f172a; font-size: 14px; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 18px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .input { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; width: 100%; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .btn-primary { background: #047857; color: #fff; border-color: #047857; }
-    .btn-danger { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --accent: #047857; --accent-soft: #ecfdf5;
+      --pro: #1d4ed8; --pro-soft: #eff6ff;
+      --max: #7c3aed; --max-soft: #f5f3ff;
+      --danger: #be123c; --danger-soft: #fff1f2; --warn: #b45309; --warn-soft: #fffbeb;
+    }
+    html.dark {
+      --bg: #070b14; --card: #0f172a; --ink: #f8fafc; --muted: #94a3b8;
+      --border: #1e293b; --accent: #10b981; --accent-soft: rgba(16,185,129,0.14);
+      --pro: #60a5fa; --pro-soft: rgba(59,130,246,0.16);
+      --max: #a78bfa; --max-soft: rgba(139,92,246,0.16);
+      --danger: #fb7185; --danger-soft: rgba(244,63,94,0.14); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Tahoma, Vazirmatn, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 13.5px; line-height: 1.6; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 18px; }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 20; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; position: relative; overflow: hidden; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 4px; font-family: ui-monospace, monospace; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .chart-grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 860px) { .chart-grid { grid-template-columns: 1fr; } }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; width: 100%; background: var(--bg); color: var(--ink); }
+    .btn { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer; font-weight: 700; font-size: 12.5px; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-max { background: var(--max); color: #fff; border-color: var(--max); }
+    .btn-pro { background: var(--pro); color: #fff; border-color: var(--pro); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .seg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .seg-btn { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 800; font-size: 13px; }
+    .seg-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .b-max { background: var(--max-soft); color: var(--max); }
+    .b-pro { background: var(--pro-soft); color: var(--pro); }
+    .b-try { background: var(--warn-soft); color: var(--warn); }
+    .b-ok { background: var(--accent-soft); color: var(--accent); }
+    .b-off { background: var(--danger-soft); color: var(--danger); }
+    .tier-pick { flex: 1; min-width: 180px; padding: 11px 14px; border-radius: 11px; border: 2px solid var(--border); cursor: pointer; background: var(--bg); text-align: right; }
+    .tier-pick.sel-pro { border-color: var(--pro); background: var(--pro-soft); }
+    .tier-pick.sel-max { border-color: var(--max); background: var(--max-soft); }
+    .bar-track { height: 10px; border-radius: 99px; background: var(--bg); overflow: hidden; margin-top: 6px; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
     .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
-    .muted { color: #64748b; font-size: 12.5px; }
-    .pos { color: #047857; font-weight: 700; }
-    .neg { color: #be123c; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .pos { color: var(--accent); font-weight: 700; }
+    .neg { color: var(--danger); font-weight: 700; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { font-size: 12px; color: var(--muted); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card row" style="justify-content:space-between;">
-      <div>
-        <strong style="font-size:17px;color:#047857;">پنل مدیریت اشتراک و لایسنس</strong>
-        <div id="snap-status" class="muted">در حال بررسی وضعیت Supabase...</div>
-      </div>
-      <div id="admin-logout-wrap" class="hidden">
-        <button id="admin-refresh-btn" type="button" class="btn">بروزرسانی لیست</button>
+  <header class="topbar">
+    <div>
+      <strong style="font-size:17px;color:var(--accent);">داشبورد مدیریت اشتراک‌های Pro و ProMax</strong>
+      <div id="snap-status" class="muted">در حال بررسی اتصال Supabase...</div>
+    </div>
+    <div class="row">
+      <button id="adm-theme-btn" type="button" class="btn">تم مشکی</button>
+      <div id="admin-logout-wrap" class="row hidden">
+        <button id="admin-refresh-btn" type="button" class="btn">بروزرسانی آمار</button>
         <button id="admin-logout-btn" type="button" class="btn btn-danger">قفل پنل</button>
       </div>
     </div>
+  </header>
 
-    <!-- First-Run Bootstrap Claim (Only visible before secrets are claimed) -->
-    <div id="bootstrap-card" class="card hidden" style="border-color:#10b981;background:#ecfdf5;">
+  <div class="container">
+    <!-- First-Run Bootstrap Claim -->
+    <div id="bootstrap-card" class="card hidden" style="border-color:var(--accent);background:var(--accent-soft);">
       <h3 style="margin:0 0 8px 0;">راه‌اندازی اولیه امنیت (فقط یک‌بار برای همیشه)</h3>
       <p class="muted" style="margin:0 0 12px 0;">
-        یک رمز عبور برای ورود به این پنل ادمین و یک «کلید ارسال» برای اکستنشن شخصی خودتان انتخاب کنید (هر دو به‌صورت رمزنگاری‌شده در Supabase ذخیره می‌شوند).
+        رمز عبور ورود به این پنل و کلید ارسال اکستنشن شخصی خودتان را انتخاب کنید (در Supabase رمزنگاری می‌شوند).
       </p>
       <form id="bootstrap-form" class="row">
         <input id="boot-admin" type="password" class="input" style="max-width:260px;" placeholder="رمز ادمین (حداقل ۶ کاراکتر)" required />
@@ -50,49 +93,85 @@
     </div>
 
     <!-- Admin Login -->
-    <div id="admin-login-card" class="card hidden" style="max-width:460px;">
-      <h3 style="margin:0 0 8px 0;">ورود مدیر</h3>
+    <div id="admin-login-card" class="card hidden" style="max-width:460px;margin:40px auto;">
+      <h3 style="margin:0 0 10px 0;">ورود مدیر اشتراک‌ها</h3>
       <div id="adm-cfg" class="hidden" style="margin-bottom:10px;">
         <input id="adm-url" class="input mono" dir="ltr" placeholder="Supabase URL" style="margin-bottom:6px;" />
         <input id="adm-key" class="input mono" dir="ltr" placeholder="Supabase Anon Key" />
       </div>
       <form id="admin-login-form" class="row">
         <input id="admin-pass-input" type="password" class="input" autocomplete="off" placeholder="رمز ادمین..." required />
-        <button type="submit" class="btn btn-primary" style="width:100%;">ورود به مدیریت لایسنس</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">ورود به داشبورد</button>
       </form>
       <div id="admin-login-err" class="neg" style="margin-top:8px;"></div>
     </div>
 
-    <!-- Admin Dashboard -->
+    <!-- Main Dashboard -->
     <div id="admin-main" class="hidden">
+      <div id="adm-kpis" class="kpi-grid"></div>
+
+      <div class="chart-grid">
+        <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <strong style="margin-bottom:10px;">نمودار توزیع اشتراک‌ها</strong>
+          <div id="donut-wrap"></div>
+          <div id="donut-legend" class="row" style="justify-content:center;margin-top:10px;font-size:12px;"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <strong style="display:block;margin-bottom:10px;">وضعیت سلامت و نرخ تبدیل اشتراک‌ها</strong>
+          <div id="bars-wrap" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Create License Card with Pro vs ProMax Selector -->
       <div class="card">
-        <h3 style="margin:0 0 10px 0;">ساخت کد لایسنس جدید</h3>
+        <h3 style="margin:0 0 10px 0;font-size:15.5px;">صدور کد اشتراک جدید (انتخاب سطح Pro یا ProMax)</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <button type="button" id="pick-pro" class="tier-pick sel-pro">
+            <strong style="color:var(--pro);display:block;">اشتراک استاندارد Pro</strong>
+            <span class="muted">تمام ابزارها و سیگنال‌ها به جز سوپرفیلتر میکس</span>
+          </button>
+          <button type="button" id="pick-promax" class="tier-pick">
+            <strong style="color:var(--max);display:block;">اشتراک کامل ProMax</strong>
+            <span class="muted">تمام قابلیت‌ها + سوپر فیلتر میکس (چند شرط هم‌زمان)</span>
+          </button>
+        </div>
         <form id="create-lic-form" class="row">
-          <input id="c-name" class="input" style="max-width:170px;" placeholder="نام مشتری" required />
-          <input id="c-plan" class="input" style="max-width:140px;" value="ماهانه" placeholder="نام پلن" />
-          <input id="c-days" type="number" class="input mono" style="max-width:100px;" value="30" min="1" placeholder="روز" />
-          <input id="c-dev" type="number" class="input mono" style="max-width:100px;" value="2" min="1" max="10" placeholder="دستگاه" />
-          <input id="c-key" class="input mono" dir="ltr" style="max-width:180px;" placeholder="کد دلخواه (خالی=خودکار)" />
-          <button type="submit" class="btn btn-primary">+ ساخت لایسنس</button>
+          <input id="c-name" class="input" style="max-width:190px;" placeholder="نام مشتری" required />
+          <input id="c-days" type="number" class="input mono" style="max-width:110px;" value="30" min="1" placeholder="روز اعتبار" />
+          <input id="c-dev" type="number" class="input mono" style="max-width:110px;" value="2" min="1" max="10" placeholder="سقف دستگاه" />
+          <input id="c-key" class="input mono" dir="ltr" style="max-width:190px;" placeholder="کد دلخواه (خالی=خودکار)" />
+          <button type="submit" id="c-submit-btn" class="btn btn-pro">+ ساخت لایسنس Pro</button>
         </form>
         <div id="create-result" style="margin-top:10px;"></div>
       </div>
 
-      <div class="card" style="overflow-x:auto;">
-        <h3 style="margin:0 0 10px 0;">فهرست لایسنس‌های صادرشده</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>کد لایسنس</th>
-              <th>مشتری / پلن</th>
-              <th>دستگاه‌ها</th>
-              <th>تاریخ انقضا</th>
-              <th>وضعیت</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody id="lic-tbody"></tbody>
-        </table>
+      <!-- 2 Dedicated Pro & ProMax Sections + Trials -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="seg-tabs" style="margin-bottom:0;">
+            <button type="button" class="seg-btn active" data-view="ALL">همه اشتراک‌ها</button>
+            <button type="button" class="seg-btn" data-view="PROMAX">بخش ProMax (کامل)</button>
+            <button type="button" class="seg-btn" data-view="PRO">بخش Pro (استاندارد)</button>
+            <button type="button" class="seg-btn" data-view="TRIAL">تست‌های ۷ روزه رایگان</button>
+          </div>
+          <input id="adm-search" class="input" style="max-width:230px;" placeholder="جستجوی نام یا کد لایسنس..." />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>کد لایسنس</th>
+                <th>مشتری</th>
+                <th>سطح اشتراک</th>
+                <th>دستگاه‌های قفل‌شده</th>
+                <th>تاریخ انقضا</th>
+                <th>وضعیت</th>
+                <th>عملیات سریع</th>
+              </tr>
+            </thead>
+            <tbody id="lic-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -101,11 +180,14 @@
     const SUPABASE_URL = '';
     const SUPABASE_ANON_KEY = '';
 
-    // Keep admin secret strictly in JS memory
     const adminState = {
       url: SUPABASE_URL,
       key: SUPABASE_ANON_KEY,
-      secret: ''
+      secret: '',
+      createTier: 'PRO',
+      filterView: 'ALL',
+      searchQuery: '',
+      licenses: []
     };
 
     function esc(v) {
@@ -128,6 +210,105 @@
       return await r.json();
     }
 
+    function renderAnalytics() {
+      const list = adminState.licenses || [];
+      const now = Date.now();
+      const activeList = list.filter(l => l.is_active && new Date(l.expires_at).getTime() > now);
+      const proMaxActive = activeList.filter(l => l.plan_tier === 'PROMAX').length;
+      const proActive = activeList.filter(l => l.plan_tier === 'PRO').length;
+      const trialActive = activeList.filter(l => l.plan_tier === 'TRIAL_AUTO' || l.is_trial).length;
+      const inactiveCount = Math.max(0, list.length - activeList.length);
+
+      document.getElementById('adm-kpis').innerHTML = [
+        { l: 'کل اشتراک‌های فعال', v: activeList.length, s: 'از مجموع ' + list.length + ' لایسنس صادرشده', c: 'var(--accent)' },
+        { l: 'اشتراک کامل ProMax', v: proMaxActive, s: 'دارای سوپرفیلتر میکس', c: 'var(--max)' },
+        { l: 'اشتراک استاندارد Pro', v: proActive, s: 'تمام ابزارها بدون سوپرفیلتر', c: 'var(--pro)' },
+        { l: 'تست ۷ روزه فعال', v: trialActive, s: '۲ روز ProMax + ۵ روز Pro', c: 'var(--warn)' }
+      ].map(k => '<div class="kpi"><div class="kpi-label">' + k.l + '</div><div class="kpi-val" style="color:' + k.c + ';">' + k.v + '</div><div class="kpi-sub">' + k.s + '</div></div>').join('');
+
+      const total = Math.max(1, proMaxActive + proActive + trialActive + inactiveCount);
+      const segments = [
+        { label: 'ProMax', val: proMaxActive, color: '#7c3aed' },
+        { label: 'Pro', val: proActive, color: '#2563eb' },
+        { label: 'تست ۷ روزه', val: trialActive, color: '#d97706' },
+        { label: 'منقضی/قطع', val: inactiveCount, color: '#94a3b8' }
+      ];
+      const circ = 2 * Math.PI * 52;
+      let offset = 0;
+      const circles = segments.map(s => {
+        const dash = (s.val / total) * circ;
+        const cStr = '<circle cx="70" cy="70" r="52" fill="none" stroke="' + s.color + '" stroke-width="18" stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="-' + offset.toFixed(2) + '" />';
+        offset += dash;
+        return cStr;
+      }).join('');
+      document.getElementById('donut-wrap').innerHTML =
+        '<svg width="140" height="140" viewBox="0 0 140 140" style="transform:rotate(-90deg);">'
+        + '<circle cx="70" cy="70" r="52" fill="none" stroke="var(--border)" stroke-width="18" />'
+        + circles
+        + '</svg>';
+      document.getElementById('donut-legend').innerHTML = segments.map(s =>
+        '<span class="row" style="gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:' + s.color + ';display:inline-block;"></span><span>' + s.label + ': ' + s.val + '</span></span>'
+      ).join('');
+
+      document.getElementById('bars-wrap').innerHTML = segments.map(s => {
+        const pct = Math.round((s.val / total) * 100);
+        return '<div><div class="row" style="justify-content:space-between;font-size:12.5px;"><strong>' + s.label + '</strong><span class="mono">' + s.val + ' (' + pct + '%)</span></div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + s.color + ';"></div></div></div>';
+      }).join('');
+    }
+
+    function renderLicensesTable() {
+      const q = adminState.searchQuery.trim().toLowerCase();
+      let rows = (adminState.licenses || []).filter(l => {
+        if (adminState.filterView === 'PROMAX' && l.plan_tier !== 'PROMAX') return false;
+        if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
+        if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
+        if (q) {
+          return (l.customer_name || '').toLowerCase().includes(q) || (l.license_key || '').toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById('lic-tbody').innerHTML = rows.length ? rows.map(l => {
+        const exp = new Date(l.expires_at);
+        const isExp = exp.getTime() <= Date.now();
+        const tierBadge = l.plan_tier === 'PROMAX'
+          ? '<span class="badge b-max">ProMax</span>'
+          : (l.plan_tier === 'TRIAL_AUTO' || l.is_trial)
+          ? '<span class="badge b-try">تست ۷ روزه</span>'
+          : '<span class="badge b-pro">Pro</span>';
+        const toggleTierBtn = l.plan_tier === 'PROMAX'
+          ? '<button type="button" class="btn act-btn" data-act="SET_TIER" data-tier="PRO" data-id="' + esc(l.id) + '">تبدیل به Pro</button>'
+          : '<button type="button" class="btn btn-max act-btn" data-act="SET_TIER" data-tier="PROMAX" data-id="' + esc(l.id) + '">ارتقا ProMax</button>';
+        return '<tr>'
+          + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
+          + '<td><strong>' + esc(l.customer_name) + '</strong><div class="muted">' + esc(l.plan_name) + '</div></td>'
+          + '<td>' + tierBadge + '</td>'
+          + '<td class="mono">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</td>'
+          + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
+          + '<td>' + (l.is_active && !isExp ? '<span class="badge b-ok">فعال</span>' : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>') + '</td>'
+          + '<td class="row">'
+          + toggleTierBtn
+          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
+          + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
+          + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
+          + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>'
+          + '</td>'
+          + '</tr>';
+      }).join('') : '<tr><td colspan="7" class="muted">لایسنسی در این بخش یافت نشد.</td></tr>';
+
+      document.querySelectorAll('.act-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await rpc('tablo_admin_action', {
+            p_admin_secret: adminState.secret,
+            p_action: btn.dataset.act,
+            p_params: { id: btn.dataset.id, days: 30, planTier: btn.dataset.tier || 'PROMAX' }
+          });
+          await loadLicenses();
+        });
+      });
+    }
+
     async function loadLicenses() {
       const res = await rpc('tablo_admin_action', { p_admin_secret: adminState.secret, p_action: 'LIST_LICENSES', p_params: {} });
       if (!res.ok) {
@@ -143,54 +324,40 @@
         : 'هنوز دیتایی از اکستنشن شخصی ارسال نشده است.';
       document.getElementById('snap-status').textContent = snapStr;
 
-      const list = Array.isArray(res.licenses) ? res.licenses : [];
-      document.getElementById('lic-tbody').innerHTML = list.map(l => {
-        const exp = new Date(l.expires_at);
-        const isExp = exp.getTime() <= Date.now();
-        return '<tr>'
-          + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
-          + '<td>' + esc(l.customer_name) + '<div class="muted">' + esc(l.plan_name) + '</div></td>'
-          + '<td class="mono">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</td>'
-          + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
-          + '<td class="' + (l.is_active ? 'pos' : 'neg') + '">' + (l.is_active ? 'فعال' : 'مسدود') + '</td>'
-          + '<td class="row">'
-          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
-          + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
-          + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
-          + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>'
-          + '</td>'
-          + '</tr>';
-      }).join('');
-
-      document.querySelectorAll('.act-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          await rpc('tablo_admin_action', {
-            p_admin_secret: adminState.secret,
-            p_action: btn.dataset.act,
-            p_params: { id: btn.dataset.id, days: 30 }
-          });
-          await loadLicenses();
-        });
-      });
+      adminState.licenses = Array.isArray(res.licenses) ? res.licenses : [];
+      renderAnalytics();
+      renderLicensesTable();
       return true;
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem('tablo_adm_theme');
+      if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+      const syncAdmTheme = () => {
+        document.getElementById('adm-theme-btn').textContent = document.documentElement.classList.contains('dark') ? 'تم روشن' : 'تم مشکی';
+      };
+      syncAdmTheme();
+      document.getElementById('adm-theme-btn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('tablo_adm_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        syncAdmTheme();
+      });
+
       if (!adminState.url || !adminState.key) {
         document.getElementById('adm-cfg').classList.remove('hidden');
         document.getElementById('admin-login-card').classList.remove('hidden');
-        return;
-      }
-      try {
-        const init = await rpc('tablo_is_initialized', {});
-        if (init && init.initialized === false) {
-          document.getElementById('bootstrap-card').classList.remove('hidden');
-        } else {
+      } else {
+        try {
+          const init = await rpc('tablo_is_initialized', {});
+          if (init && init.initialized === false) {
+            document.getElementById('bootstrap-card').classList.remove('hidden');
+          } else {
+            document.getElementById('admin-login-card').classList.remove('hidden');
+          }
+        } catch (e) {
+          document.getElementById('snap-status').textContent = 'خطا در اتصال به Supabase (ابتدا فایل SQL را اجرا کنید).';
           document.getElementById('admin-login-card').classList.remove('hidden');
         }
-      } catch (e) {
-        document.getElementById('snap-status').textContent = 'خطا در اتصال به Supabase (ابتدا فایل SQL را اجرا کنید).';
-        document.getElementById('admin-login-card').classList.remove('hidden');
       }
 
       document.getElementById('bootstrap-form').addEventListener('submit', async (e) => {
@@ -215,6 +382,37 @@
         await loadLicenses();
       });
 
+      const pickPro = document.getElementById('pick-pro');
+      const pickMax = document.getElementById('pick-promax');
+      const cBtn = document.getElementById('c-submit-btn');
+      pickPro.addEventListener('click', () => {
+        adminState.createTier = 'PRO';
+        pickPro.className = 'tier-pick sel-pro';
+        pickMax.className = 'tier-pick';
+        cBtn.className = 'btn btn-pro';
+        cBtn.textContent = '+ ساخت لایسنس Pro';
+      });
+      pickMax.addEventListener('click', () => {
+        adminState.createTier = 'PROMAX';
+        pickMax.className = 'tier-pick sel-max';
+        pickPro.className = 'tier-pick';
+        cBtn.className = 'btn btn-max';
+        cBtn.textContent = '+ ساخت لایسنس ProMax';
+      });
+
+      document.querySelectorAll('.seg-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          adminState.filterView = b.dataset.view;
+          document.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderLicensesTable();
+        });
+      });
+
+      document.getElementById('adm-search').addEventListener('input', (e) => {
+        adminState.searchQuery = e.target.value || '';
+        renderLicensesTable();
+      });
+
       document.getElementById('create-lic-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const res = await rpc('tablo_admin_action', {
@@ -222,14 +420,14 @@
           p_action: 'CREATE_LICENSE',
           p_params: {
             customerName: document.getElementById('c-name').value.trim(),
-            planName: document.getElementById('c-plan').value.trim(),
+            planTier: adminState.createTier,
             days: Number(document.getElementById('c-days').value || 30),
             maxDevices: Number(document.getElementById('c-dev').value || 2),
             licenseKey: document.getElementById('c-key').value.trim()
           }
         });
         if (res.ok) {
-          document.getElementById('create-result').innerHTML = '<span class="pos">لایسنس ساخته شد: <span class="mono" dir="ltr">' + esc(res.licenseKey) + '</span></span>';
+          document.getElementById('create-result').innerHTML = '<span class="pos">لایسنس ' + esc(res.planTier) + ' ساخته شد: <span class="mono" dir="ltr">' + esc(res.licenseKey) + '</span></span>';
           document.getElementById('c-name').value = '';
           document.getElementById('c-key').value = '';
           await loadLicenses();

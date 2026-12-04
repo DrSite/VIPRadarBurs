@@ -85,10 +85,19 @@
         <input id="cfg-key" class="input mono" dir="ltr" placeholder="eyJ..." style="margin-top:4px;" />
       </div>
       <form id="login-form">
-        <label class="muted" style="font-weight:700;">کد لایسنس اشتراک:</label>
-        <input id="license-input" class="input mono" dir="ltr" autocomplete="off" placeholder="مثال: PRO-A1B2-C3D4" style="margin:6px 0 10px 0;font-size:15px;" required />
-        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;padding:10px;">ورود و دریافت سیگنال زنده</button>
+        <label class="muted" style="font-weight:700;">کد لایسنس اشتراک (Pro یا ProMax):</label>
+        <input id="license-input" class="input mono" dir="ltr" autocomplete="off" placeholder="مثال: MAX-A1B2-C3D4" style="margin:6px 0 10px 0;font-size:15px;" required />
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;padding:10px;">ورود با کد اشتراک</button>
       </form>
+
+      <div style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-soft);">
+        <div style="font-weight:800;font-size:13.5px;color:var(--accent);margin-bottom:4px;">هنوز اشتراک نداری؟ ۷ روز رایگان تست کن!</div>
+        <div class="muted" style="margin-bottom:8px;">
+          ۲ روز اول تمام امکانات کامل <strong>ProMax</strong> (همراه سوپرفیلتر میکس) باز است و ۵ روز بعدی با اشتراک <strong>Pro</strong> ادامه پیدا می‌کند.
+        </div>
+        <button type="button" id="claim-trial-btn" class="btn btn-primary" style="width:100%;padding:9px;">دریافت و شروع ۷ روز تست رایگان</button>
+      </div>
+
       <div id="login-err" class="neg" style="margin-top:10px;font-size:13px;"></div>
       <div class="muted" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
         برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید.
@@ -98,13 +107,14 @@
 
   <!-- Main Unlocked Subscriber Workspace -->
   <main id="app-main" class="container hidden">
+    <div id="tier-banner" class="card hidden" style="margin-bottom:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"></div>
     <div id="overview-cards" class="grid-4"></div>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="signals">۱. سیگنال خرید و سبد من</button>
       <button type="button" class="tab-btn" data-tab="sectors">۲. ردپای پول در صنایع</button>
       <button type="button" class="tab-btn" data-tab="metals">۳. طلا، نقره و حباب NAV</button>
-      <button type="button" class="tab-btn" data-tab="screener">۴. سوپر فیلتر میکس و P/E</button>
+      <button type="button" class="tab-btn" data-tab="screener">۴. اسکنر و سوپر فیلتر</button>
       <button type="button" class="tab-btn" data-tab="symbol">۵. جزئیات تابلو نماد</button>
     </div>
 
@@ -177,19 +187,27 @@
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:10px;">
           <div>
-            <strong style="font-size:15px;">سوپر فیلتر میکس و شکار P/E کمتر از گروه</strong>
+            <strong style="font-size:15px;">اسکنر حرفه‌ای و سوپر فیلتر میکس (ویژه ProMax)</strong>
             <div id="screener-count" class="muted"></div>
           </div>
           <input id="screener-search" class="input" style="max-width:220px;" placeholder="فیلتر اسم یا نماد..." />
         </div>
         <div class="row" id="preset-chips" style="margin-bottom:10px;">
-          <button type="button" class="chip-btn active" data-preset="MIX">سوپر فیلتر میکس</button>
+          <button type="button" class="chip-btn active" data-preset="MIX">سوپر فیلتر میکس (ProMax)</button>
           <button type="button" class="chip-btn" data-preset="UNDERVALUED_PE">P/E کمتر از گروه</button>
           <button type="button" class="chip-btn" data-preset="SMART_MONEY">ورود پول هوشمند</button>
           <button type="button" class="chip-btn" data-preset="BUYER_POWER">قدرت خریدار بالا</button>
           <button type="button" class="chip-btn" data-preset="ETF_GOLD_LEV">صندوق طلا و اهرمی</button>
           <button type="button" class="chip-btn" data-preset="ALL">کل بازار فعال</button>
         </div>
+
+        <div id="promax-lock-card" class="card hidden" style="border-color:var(--warn);background:var(--warn-soft);margin-bottom:12px;">
+          <strong style="color:var(--warn);font-size:14.5px;">بخش «سوپر فیلتر میکس (چند شرط هم‌زمان)» مخصوص اشتراک ProMax است</strong>
+          <div class="muted" style="margin-top:4px;color:var(--ink);">
+            اشتراک فعلی شما در سطح <strong>Pro</strong> قرار دارد. همه ابزارهای دیگر (سیگنال خرید، سبد فروش، لیدرهای صنایع، طلا و نقره و بقیه فیلترهای اسکنر) برایتان باز هستند. برای فعال‌سازی سوپرفیلتر میکس به سطح <strong>ProMax</strong> ارتقا دهید.
+          </div>
+        </div>
+
         <div id="mix-bar" class="card" style="background:var(--accent-soft);margin-bottom:10px;padding:10px;">
           <div class="row" style="justify-content:space-between;">
             <span style="font-size:12.5px;font-weight:700;">تعداد شروط هم‌زمان:</span>
@@ -205,7 +223,7 @@
             <span>فقط آماده خرید فوری (حذف صف قفل + زیان‌ده + فقط زیر P/E گروه یا حباب منفی)</span>
           </label>
         </div>
-        <div style="overflow-x:auto;">
+        <div id="screener-table-wrap" style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
@@ -245,6 +263,8 @@
       key: SUPABASE_ANON_KEY,
       licenseKey: '',
       deviceId: '',
+      hardwareHash: '',
+      effectiveTier: 'PRO',
       snapshot: null,
       licenseInfo: null,
       publishedAt: null,
@@ -282,6 +302,90 @@
         localStorage.setItem('tablo_device_uid', id);
       }
       return id;
+    }
+
+    async function computeHardwareFingerprint() {
+      const parts = [
+        navigator.platform || '',
+        navigator.language || '',
+        String(navigator.hardwareConcurrency || ''),
+        String(navigator.deviceMemory || ''),
+        screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+      ];
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = 240; cv.height = 48;
+        const ctx = cv.getContext('2d');
+        if (ctx) {
+          ctx.textBaseline = 'top';
+          ctx.font = '14px Arial';
+          ctx.fillStyle = '#064e3b';
+          ctx.fillRect(10, 4, 80, 22);
+          ctx.fillStyle = '#fff';
+          ctx.fillText('TSE-VIP-27', 14, 8);
+          parts.push(cv.toDataURL().slice(-80));
+        }
+      } catch {}
+      try {
+        const glCv = document.createElement('canvas');
+        const gl = glCv.getContext('webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            parts.push(String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || ''));
+          }
+        }
+      } catch {}
+      const raw = parts.join('|');
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch {}
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'hw_' + (h >>> 0).toString(16) + '_' + raw.length;
+    }
+
+    async function persistTrialBackup(key) {
+      try { localStorage.setItem('tablo_saved_license', key); } catch {}
+      try {
+        const req = indexedDB.open('tablo_sub_idb', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+        };
+        req.onsuccess = () => {
+          const tx = req.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(key, 'lic');
+        };
+      } catch {}
+    }
+
+    async function readSavedLicense() {
+      try {
+        const s = localStorage.getItem('tablo_saved_license');
+        if (s) return s;
+      } catch {}
+      return await new Promise((resolve) => {
+        try {
+          const req = indexedDB.open('tablo_sub_idb', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+          };
+          req.onsuccess = () => {
+            const tx = req.result.transaction('kv', 'readonly');
+            const g = tx.objectStore('kv').get('lic');
+            g.onsuccess = () => resolve(g.result || '');
+            g.onerror = () => resolve('');
+          };
+          req.onerror = () => resolve('');
+        } catch { resolve(''); }
+      });
     }
 
     function loadHoldings() {
@@ -324,6 +428,42 @@
 
     function getAllRows() {
       return (state.snapshot && Array.isArray(state.snapshot.screenerItems)) ? state.snapshot.screenerItems : [];
+    }
+
+    function renderTierBanner() {
+      const el = document.getElementById('tier-banner');
+      const lic = state.licenseInfo;
+      if (!el || !lic) return;
+      el.classList.remove('hidden');
+      const now = Date.now();
+      const expMs = lic.expiresAt ? new Date(lic.expiresAt).getTime() : now;
+      const daysLeft = Math.max(0, Math.ceil((expMs - now) / (1000 * 60 * 60 * 24)));
+
+      if (lic.isTrial && lic.planTier === 'TRIAL_AUTO') {
+        const pmEnd = lic.trialProMaxEndsAt ? new Date(lic.trialProMaxEndsAt).getTime() : 0;
+        if (state.effectiveTier === 'PROMAX' && pmEnd > now) {
+          const hrsLeft = Math.max(1, Math.ceil((pmEnd - now) / (1000 * 60 * 60)));
+          el.style.borderColor = '#10b981';
+          el.style.background = 'var(--accent-soft)';
+          el.innerHTML = '<div><strong>دوره تست ۷ روزه هوشمند · فاز ۱: دسترسی کامل ProMax</strong> <span class="muted">(باقیمانده ProMax: ' + hrsLeft + ' ساعت · کل دوره: ' + daysLeft + ' روز)</span></div>'
+            + '<span class="badge b-buy">ProMax فعال</span>';
+        } else {
+          el.style.borderColor = '#f59e0b';
+          el.style.background = 'var(--warn-soft)';
+          el.innerHTML = '<div><strong>دوره تست ۷ روزه · فاز ۲: سطح Pro</strong> <span class="muted">(مهلت ۲ روزه سوپرفیلتر ProMax تمام شد؛ ' + daysLeft + ' روز با سطح Pro ادامه دارد)</span></div>'
+            + '<span class="badge b-warn">Pro موقت · ارتقا به ProMax</span>';
+        }
+      } else if (state.effectiveTier === 'PROMAX') {
+        el.style.borderColor = '#10b981';
+        el.style.background = 'var(--accent-soft)';
+        el.innerHTML = '<div><strong>اشتراک کامل ProMax فعال است</strong> <span class="muted">(تمام قابلیت‌ها + سوپرفیلتر میکس · باقیمانده: ' + daysLeft + ' روز)</span></div>'
+          + '<span class="badge b-buy">VIP ProMax</span>';
+      } else {
+        el.style.borderColor = '#3b82f6';
+        el.style.background = 'var(--info-soft)';
+        el.innerHTML = '<div><strong>اشتراک استاندارد Pro فعال است</strong> <span class="muted">(همه ابزارها به جز سوپرفیلتر میکس · باقیمانده: ' + daysLeft + ' روز)</span></div>'
+          + '<span class="badge b-hold">Pro استاندارد</span>';
+      }
     }
 
     function renderOverview() {
@@ -462,6 +602,17 @@
     }
 
     function renderScreener() {
+      const isProMax = state.effectiveTier === 'PROMAX';
+      const mixLocked = state.preset === 'MIX' && !isProMax;
+      document.getElementById('promax-lock-card').classList.toggle('hidden', !mixLocked);
+      document.getElementById('mix-bar').classList.toggle('hidden', state.preset !== 'MIX' || mixLocked);
+      document.getElementById('screener-table-wrap').classList.toggle('hidden', mixLocked);
+
+      if (mixLocked) {
+        document.getElementById('screener-count').textContent = 'این بخش نیازمند اشتراک ProMax است (سایر تب‌های اسکنر باز هستند).';
+        return;
+      }
+
       let rows = getAllRows().slice();
       const q = state.screenerQuery.trim();
       if (q) rows = rows.filter(r => (r.ticker && r.ticker.includes(q)) || (r.nameFa && r.nameFa.includes(q)) || (r.sectorName && r.sectorName.includes(q)));
@@ -486,7 +637,6 @@
         rows.sort((a, b) => (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0)));
       }
 
-      document.getElementById('mix-bar').classList.toggle('hidden', state.preset !== 'MIX');
       document.getElementById('screener-count').textContent = rows.length + ' نماد منطبق یافته است (کلیک روی ردیف = تابلو جزئیات)';
 
       document.getElementById('screener-tbody').innerHTML = rows.slice(0, 120).map(r => {
@@ -494,7 +644,7 @@
         const navCell = r.nav ? (fmtNum(r.nav) + (r.navBubblePct != null ? ' (' + r.navBubblePct + '%)' : '')) : '—';
         const verdict = r.actionVerdict || {};
         return '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
-          + '<td><strong>' + esc(r.ticker) + '</strong> ' + (state.preset === 'MIX' ? '<span class="badge b-buy">' + r.confluenceCount + '/6</span>' : '') + (isRowReady(r) ? ' <span class="badge b-buy">★ آماده</span>' : (r.queueStatus === 'BUY_QUEUE' ? ' <span class="badge b-warn">صف خرید</span>' : '')) + '<div class="muted">' + esc(r.sectorName) + '</div></td>'
+          + '<td><strong>' + esc(r.ticker) + '</strong> ' + (state.preset === 'MIX' && r.confluenceCount ? '<span class="badge b-buy">' + r.confluenceCount + '/6</span>' : '') + (isRowReady(r) ? ' <span class="badge b-buy">★ آماده</span>' : (r.queueStatus === 'BUY_QUEUE' ? ' <span class="badge b-warn">صف خرید</span>' : '')) + '<div class="muted">' + esc(r.sectorName) + '</div></td>'
           + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
           + '<td class="mono">' + peCell + '</td>'
           + '<td class="mono">' + navCell + '</td>'
@@ -531,6 +681,7 @@
     }
 
     function renderAll() {
+      renderTierBanner();
       renderOverview();
       renderSignals();
       renderSectors();
@@ -540,12 +691,13 @@
     }
 
     async function fetchAndUpdate(showErrors) {
-      if (!state.licenseKey) return;
+      if (!state.licenseKey) return false;
       try {
         const res = await callRpc('tablo_verify_and_fetch', {
           p_license_key: state.licenseKey,
           p_device_id: state.deviceId,
-          p_device_label: navigator.platform || 'Browser'
+          p_device_label: navigator.platform || 'Browser',
+          p_hardware_hash: state.hardwareHash
         });
         if (!res.ok) {
           if (showErrors) document.getElementById('login-err').textContent = res.error || 'خطا در تایید لایسنس';
@@ -556,7 +708,13 @@
         }
         state.snapshot = res.snapshot || {};
         state.licenseInfo = res.license;
+        state.effectiveTier = (res.license && res.license.effectiveTier) ? res.license.effectiveTier : 'PRO';
         state.publishedAt = res.publishedAt;
+        if (state.effectiveTier !== 'PROMAX' && state.preset === 'MIX') {
+          state.preset = 'UNDERVALUED_PE';
+          document.querySelectorAll('#preset-chips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.preset));
+        }
+        await persistTrialBackup(state.licenseKey);
 
         document.getElementById('auth-gate').classList.add('hidden');
         document.getElementById('app-main').classList.remove('hidden');
@@ -570,7 +728,7 @@
 
         const expFa = res.license && res.license.expiresAt ? new Date(res.license.expiresAt).toLocaleDateString('fa-IR') : '—';
         document.getElementById('lic-badge').textContent =
-          (res.license.customerName || 'مشترک') + ' · انقضا ' + expFa + ' · دستگاه ' + res.license.devicesUsed + '/' + res.license.maxDevices;
+          state.effectiveTier + ' · انقضا ' + expFa + ' · دستگاه ' + res.license.devicesUsed + '/' + res.license.maxDevices;
 
         renderAll();
         return true;
@@ -584,6 +742,7 @@
       state.licenseKey = '';
       state.snapshot = null;
       if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      try { localStorage.removeItem('tablo_saved_license'); } catch {}
       document.getElementById('auth-gate').classList.remove('hidden');
       document.getElementById('app-main').classList.add('hidden');
       document.getElementById('refresh-btn').classList.add('hidden');
@@ -594,8 +753,9 @@
       if (reason) document.getElementById('login-err').textContent = reason;
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       state.deviceId = getDeviceId();
+      state.hardwareHash = await computeHardwareFingerprint();
       loadHoldings();
       if (!state.url || !state.key) {
         document.getElementById('cfg-box').classList.remove('hidden');
@@ -624,11 +784,52 @@
         btn.textContent = 'در حال بررسی لایسنس...';
         const ok = await fetchAndUpdate(true);
         btn.disabled = false;
-        btn.textContent = 'ورود و دریافت سیگنال زنده';
+        btn.textContent = 'ورود با کد اشتراک';
         if (ok && !state.pollTimer) {
           state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
         }
       });
+
+      document.getElementById('claim-trial-btn').addEventListener('click', async () => {
+        document.getElementById('login-err').textContent = '';
+        if (!state.url) state.url = document.getElementById('cfg-url').value.trim();
+        if (!state.key) state.key = document.getElementById('cfg-key').value.trim();
+        const btn = document.getElementById('claim-trial-btn');
+        btn.disabled = true;
+        btn.textContent = 'در حال فعال‌سازی اشتراک ۷ روزه...';
+        try {
+          const res = await callRpc('tablo_claim_trial', {
+            p_hardware_hash: state.hardwareHash,
+            p_device_id: state.deviceId,
+            p_device_label: navigator.platform || 'Browser'
+          });
+          if (!res.ok) {
+            document.getElementById('login-err').textContent = res.error || 'امکان فعال‌سازی تست رایگان وجود ندارد.';
+          } else {
+            state.licenseKey = res.licenseKey;
+            document.getElementById('license-input').value = res.licenseKey;
+            const ok = await fetchAndUpdate(true);
+            if (ok && !state.pollTimer) {
+              state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+            }
+          }
+        } catch (err) {
+          document.getElementById('login-err').textContent = err.message || 'خطا در فعال‌سازی تست';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'دریافت و شروع ۷ روز تست رایگان';
+        }
+      });
+
+      const savedKey = await readSavedLicense();
+      if (savedKey && state.url && state.key) {
+        state.licenseKey = savedKey;
+        document.getElementById('license-input').value = savedKey;
+        const ok = await fetchAndUpdate(false);
+        if (ok && !state.pollTimer) {
+          state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+        }
+      }
 
       document.getElementById('refresh-btn').addEventListener('click', () => fetchAndUpdate(true));
       document.getElementById('logout-btn').addEventListener('click', () => logout(''));

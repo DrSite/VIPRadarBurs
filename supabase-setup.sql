@@ -1,6 +1,7 @@
 -- ============================================================================
--- TSE Tablo Commercial Kit v2.6.0 (Safe Add-On for Existing Supabase)
--- Uses unique "tablo_" prefixes and IF NOT EXISTS so existing tables stay safe.
+-- TSE Tablo Commercial Kit v2.7.0 (Safe Add-On for Existing Supabase)
+-- Supports: Pro & ProMax Tiers + Smart 7-Day Trial (2d ProMax + 5d Pro)
+-- Includes: Hardware Fingerprint + IP Anti-Abuse Lock + Device Binding
 -- Run this once in Supabase -> SQL Editor -> New Query -> Run.
 -- ============================================================================
 
@@ -22,12 +23,14 @@ CREATE TABLE IF NOT EXISTS public.tablo_snapshots (
   symbol_count integer NOT NULL DEFAULT 0
 );
 
--- 3) Subscriber Licenses
+-- 3) Subscriber Licenses (PRO, PROMAX, or TRIAL_AUTO)
 CREATE TABLE IF NOT EXISTS public.tablo_licenses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   license_key text UNIQUE NOT NULL,
   customer_name text NOT NULL DEFAULT '',
-  plan_name text NOT NULL DEFAULT 'ماهانه',
+  plan_name text NOT NULL DEFAULT 'اشتراک Pro',
+  plan_tier text NOT NULL DEFAULT 'PRO',
+  is_trial boolean NOT NULL DEFAULT false,
   max_devices integer NOT NULL DEFAULT 2 CHECK (max_devices >= 1 AND max_devices <= 10),
   is_active boolean NOT NULL DEFAULT true,
   expires_at timestamptz NOT NULL,
@@ -35,7 +38,13 @@ CREATE TABLE IF NOT EXISTS public.tablo_licenses (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- 4) Bound Devices Per License (Enforces max_devices Limit)
+-- Safe column upgrades if an older v2.6 schema already existed
+ALTER TABLE public.tablo_licenses
+  ADD COLUMN IF NOT EXISTS plan_tier text NOT NULL DEFAULT 'PRO';
+ALTER TABLE public.tablo_licenses
+  ADD COLUMN IF NOT EXISTS is_trial boolean NOT NULL DEFAULT false;
+
+-- 4) Bound Devices Per License (Enforces max_devices Hardware Binding)
 CREATE TABLE IF NOT EXISTS public.tablo_license_devices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   license_id uuid NOT NULL REFERENCES public.tablo_licenses(id) ON DELETE CASCADE,
@@ -46,11 +55,24 @@ CREATE TABLE IF NOT EXISTS public.tablo_license_devices (
   UNIQUE (license_id, device_id)
 );
 
+-- 5) Free Trial Anti-Abuse Registry (Prevents Multi-Browser & Cache-Clear Re-Claims)
+CREATE TABLE IF NOT EXISTS public.tablo_trial_claims (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  hardware_hash text NOT NULL,
+  ip_hash text NOT NULL,
+  license_id uuid NOT NULL REFERENCES public.tablo_licenses(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_tablo_trial_hw ON public.tablo_trial_claims (hardware_hash);
+CREATE INDEX IF NOT EXISTS idx_tablo_trial_ip_ts ON public.tablo_trial_claims (ip_hash, created_at DESC);
+
 -- Lock down direct REST table access completely
 ALTER TABLE public.tablo_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tablo_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tablo_licenses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tablo_license_devices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tablo_trial_claims ENABLE ROW LEVEL SECURITY;
 
 -- Keepalive RPC (Called every 3 days by GitHub Actions so Supabase never pauses)
 CREATE OR REPLACE FUNCTION public.tablo_keepalive()
@@ -148,11 +170,107 @@ BEGIN
 END;
 $$;
 
--- Subscriber RPC: Validates license + expiry + max_devices before returning market data
+-- Smart 7-Day Trial Claim RPC (2 days ProMax + 5 days Pro, anti-abuse hardware + IP locked)
+CREATE OR REPLACE FUNCTION public.tablo_claim_trial(
+  p_hardware_hash text,
+  p_device_id text DEFAULT '',
+  p_device_label text DEFAULT ''
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_hw text;
+  v_headers jsonb;
+  v_ip text;
+  v_ip_hash text;
+  v_existing public.tablo_trial_claims%ROWTYPE;
+  v_lic public.tablo_licenses%ROWTYPE;
+  v_new_key text;
+  v_new_id uuid;
+BEGIN
+  v_hw := trim(coalesce(p_hardware_hash, ''));
+  IF length(v_hw) < 10 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'شناسه سخت‌افزاری معتبر نیست.');
+  END IF;
+
+  v_headers := coalesce(nullif(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb);
+  v_ip := trim(coalesce(
+    nullif(split_part(coalesce(v_headers->>'x-forwarded-for', ''), ',', 1), ''),
+    nullif(v_headers->>'cf-connecting-ip', ''),
+    nullif(v_headers->>'x-real-ip', ''),
+    'unknown'
+  ));
+  v_ip_hash := encode(digest(v_ip || ':tablo_trial_ip_v2', 'sha256'), 'hex');
+
+  -- 1) Check if this hardware already claimed a trial
+  SELECT * INTO v_existing
+  FROM public.tablo_trial_claims
+  WHERE hardware_hash = v_hw
+  ORDER BY created_at DESC
+  LIMIT 1;
+
+  IF FOUND THEN
+    SELECT * INTO v_lic FROM public.tablo_licenses WHERE id = v_existing.license_id;
+    IF FOUND AND v_lic.is_active AND v_lic.expires_at > now() THEN
+      RETURN jsonb_build_object('ok', true, 'licenseKey', v_lic.license_key, 'resumed', true);
+    END IF;
+    RETURN jsonb_build_object(
+      'ok', false,
+      'code', 'TRIAL_USED',
+      'error', 'دوره ۷ روزه رایگان روی این دستگاه قبلاً استفاده شده است. برای ادامه اشتراک Pro یا ProMax تهیه کنید.'
+    );
+  END IF;
+
+  -- 2) Block second-browser abuse from the same network IP within 30 days
+  IF v_ip <> 'unknown' AND EXISTS (
+    SELECT 1 FROM public.tablo_trial_claims
+    WHERE ip_hash = v_ip_hash
+      AND created_at > now() - interval '30 days'
+  ) THEN
+    RETURN jsonb_build_object(
+      'ok', false,
+      'code', 'TRIAL_IP_LIMIT',
+      'error', 'روی این اینترنت قبلاً اشتراک ۷ روزه رایگان فعال شده است. هر کاربر فقط یک‌بار امکان دریافت تست رایگان دارد.'
+    );
+  END IF;
+
+  v_new_key := 'TRY-' || upper(substring(encode(gen_random_bytes(3), 'hex') from 1 for 4))
+            || '-' || upper(substring(encode(gen_random_bytes(3), 'hex') from 1 for 4));
+
+  INSERT INTO public.tablo_licenses (
+    license_key, customer_name, plan_name, plan_tier, is_trial, max_devices, expires_at, notes
+  ) VALUES (
+    v_new_key,
+    'کاربر تست ۷ روزه',
+    'تست ۷ روزه (۲ روز ProMax + ۵ روز Pro)',
+    'TRIAL_AUTO',
+    true,
+    1,
+    now() + interval '7 days',
+    'Auto 7-day smart trial'
+  )
+  RETURNING id INTO v_new_id;
+
+  INSERT INTO public.tablo_trial_claims (hardware_hash, ip_hash, license_id)
+  VALUES (v_hw, v_ip_hash, v_new_id);
+
+  INSERT INTO public.tablo_license_devices (license_id, device_id, device_label)
+  VALUES (v_new_id, v_hw, left(coalesce(nullif(trim(p_device_label), ''), 'Trial Device'), 120))
+  ON CONFLICT (license_id, device_id) DO NOTHING;
+
+  RETURN jsonb_build_object('ok', true, 'licenseKey', v_new_key, 'resumed', false);
+END;
+$$;
+
+-- Subscriber RPC: Validates license + expiry + device binding + effective Pro/ProMax tier
 CREATE OR REPLACE FUNCTION public.tablo_verify_and_fetch(
   p_license_key text,
   p_device_id text,
-  p_device_label text DEFAULT ''
+  p_device_label text DEFAULT '',
+  p_hardware_hash text DEFAULT ''
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -164,6 +282,9 @@ DECLARE
   v_snap public.tablo_snapshots%ROWTYPE;
   v_device_count integer;
   v_already_bound boolean;
+  v_bind_key text;
+  v_effective_tier text;
+  v_payload jsonb;
 BEGIN
   SELECT * INTO v_lic
   FROM public.tablo_licenses
@@ -178,23 +299,24 @@ BEGIN
   END IF;
 
   IF v_lic.expires_at <= now() THEN
-    RETURN jsonb_build_object('ok', false, 'code', 'EXPIRED', 'error', 'مدت اشتراک این لایسنس به پایان رسیده است.');
+    RETURN jsonb_build_object('ok', false, 'code', 'EXPIRED', 'error', 'مدت اشتراک این لایسنس به پایان رسیده است. لطفاً تمدید کنید.');
   END IF;
 
-  IF length(trim(coalesce(p_device_id, ''))) < 6 THEN
-    RETURN jsonb_build_object('ok', false, 'code', 'INVALID_DEVICE', 'error', 'شناسه مرورگر نامعتبر است.');
+  v_bind_key := coalesce(nullif(trim(p_hardware_hash), ''), trim(coalesce(p_device_id, '')));
+  IF length(v_bind_key) < 6 THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'INVALID_DEVICE', 'error', 'شناسه دستگاه نامعتبر است.');
   END IF;
 
   SELECT EXISTS (
     SELECT 1 FROM public.tablo_license_devices
-    WHERE license_id = v_lic.id AND device_id = trim(p_device_id)
+    WHERE license_id = v_lic.id AND device_id = v_bind_key
   ) INTO v_already_bound;
 
   IF v_already_bound THEN
     UPDATE public.tablo_license_devices
     SET last_seen_at = now(),
         device_label = coalesce(nullif(trim(p_device_label), ''), device_label)
-    WHERE license_id = v_lic.id AND device_id = trim(p_device_id);
+    WHERE license_id = v_lic.id AND device_id = v_bind_key;
   ELSE
     SELECT count(*) INTO v_device_count
     FROM public.tablo_license_devices
@@ -204,37 +326,67 @@ BEGIN
       RETURN jsonb_build_object(
         'ok', false,
         'code', 'DEVICE_LIMIT',
-        'error', format('حداکثر ظرفیت دستگاه (%s مرورگر) برای این لایسنس پر شده است.', v_lic.max_devices)
+        'error', format('حداکثر ظرفیت دستگاه مجاز (%s دستگاه) برای این لایسنس پر شده است.', v_lic.max_devices)
       );
     END IF;
 
     INSERT INTO public.tablo_license_devices (license_id, device_id, device_label)
-    VALUES (v_lic.id, trim(p_device_id), left(coalesce(p_device_label, ''), 120));
+    VALUES (v_lic.id, v_bind_key, left(coalesce(p_device_label, ''), 120));
   END IF;
 
   SELECT count(*) INTO v_device_count
   FROM public.tablo_license_devices
   WHERE license_id = v_lic.id;
 
+  -- Compute effective tier dynamically: Trial = first 48h ProMax, remaining 5d Pro
+  IF upper(coalesce(v_lic.plan_tier, 'PRO')) = 'PROMAX' THEN
+    v_effective_tier := 'PROMAX';
+  ELSIF upper(coalesce(v_lic.plan_tier, 'PRO')) = 'TRIAL_AUTO' THEN
+    IF now() < (v_lic.created_at + interval '2 days') THEN
+      v_effective_tier := 'PROMAX';
+    ELSE
+      v_effective_tier := 'PRO';
+    END IF;
+  ELSE
+    v_effective_tier := 'PRO';
+  END IF;
+
   SELECT * INTO v_snap FROM public.tablo_snapshots WHERE id = 1;
+  v_payload := coalesce(v_snap.payload, '{}'::jsonb);
+
+  -- Enforce Pro vs ProMax server-side: strip Super Filter Mix confluence flag for PRO tier
+  IF v_effective_tier <> 'PROMAX' AND (v_payload ? 'screenerItems') THEN
+    v_payload := jsonb_set(
+      v_payload,
+      '{screenerItems}',
+      coalesce((
+        SELECT jsonb_agg(item - 'confluenceCount')
+        FROM jsonb_array_elements(v_payload->'screenerItems') AS item
+      ), '[]'::jsonb)
+    );
+  END IF;
 
   RETURN jsonb_build_object(
     'ok', true,
     'license', jsonb_build_object(
       'customerName', v_lic.customer_name,
       'planName', v_lic.plan_name,
+      'planTier', v_lic.plan_tier,
+      'effectiveTier', v_effective_tier,
+      'isTrial', v_lic.is_trial,
+      'trialProMaxEndsAt', CASE WHEN v_lic.plan_tier = 'TRIAL_AUTO' THEN (v_lic.created_at + interval '2 days') ELSE NULL END,
       'expiresAt', v_lic.expires_at,
       'devicesUsed', v_device_count,
       'maxDevices', v_lic.max_devices
     ),
     'publishedAt', v_snap.published_at,
     'symbolCount', coalesce(v_snap.symbol_count, 0),
-    'snapshot', coalesce(v_snap.payload, '{}'::jsonb)
+    'snapshot', v_payload
   );
 END;
 $$;
 
--- Admin RPC: Protected License Management
+-- Admin RPC: Protected Pro & ProMax License Management
 CREATE OR REPLACE FUNCTION public.tablo_admin_action(
   p_admin_secret text,
   p_action text,
@@ -250,6 +402,8 @@ DECLARE
   v_new_key text;
   v_days integer;
   v_max_dev integer;
+  v_tier text;
+  v_prefix text;
   v_target_id uuid;
   v_snap_time timestamptz;
   v_snap_count integer;
@@ -275,6 +429,8 @@ BEGIN
         l.license_key,
         l.customer_name,
         l.plan_name,
+        l.plan_tier,
+        l.is_trial,
         l.max_devices,
         l.is_active,
         l.expires_at,
@@ -294,23 +450,45 @@ BEGIN
   ELSIF p_action = 'CREATE_LICENSE' THEN
     v_days := greatest(1, least(730, coalesce((p_params->>'days')::integer, 30)));
     v_max_dev := greatest(1, least(10, coalesce((p_params->>'maxDevices')::integer, 2)));
+    v_tier := upper(trim(coalesce(p_params->>'planTier', 'PRO')));
+    IF v_tier NOT IN ('PRO', 'PROMAX') THEN
+      v_tier := 'PRO';
+    END IF;
+    v_prefix := CASE WHEN v_tier = 'PROMAX' THEN 'MAX-' ELSE 'PRO-' END;
+
     v_new_key := upper(trim(coalesce(p_params->>'licenseKey', '')));
     IF length(v_new_key) < 6 THEN
-      v_new_key := 'PRO-' || upper(substring(encode(gen_random_bytes(3), 'hex') from 1 for 4))
+      v_new_key := v_prefix || upper(substring(encode(gen_random_bytes(3), 'hex') from 1 for 4))
                 || '-' || upper(substring(encode(gen_random_bytes(3), 'hex') from 1 for 4));
     END IF;
 
     INSERT INTO public.tablo_licenses (
-      license_key, customer_name, plan_name, max_devices, expires_at, notes
+      license_key, customer_name, plan_name, plan_tier, is_trial, max_devices, expires_at, notes
     ) VALUES (
       v_new_key,
       left(trim(coalesce(p_params->>'customerName', 'مشتری')), 80),
-      left(trim(coalesce(p_params->>'planName', 'اشتراک ماهانه')), 40),
+      left(trim(coalesce(nullif(p_params->>'planName', ''), CASE WHEN v_tier = 'PROMAX' THEN 'اشتراک ProMax کامل' ELSE 'اشتراک Pro استاندارد' END)), 50),
+      v_tier,
+      false,
       v_max_dev,
       now() + make_interval(days => v_days),
       left(trim(coalesce(p_params->>'notes', '')), 200)
     );
-    RETURN jsonb_build_object('ok', true, 'licenseKey', v_new_key);
+    RETURN jsonb_build_object('ok', true, 'licenseKey', v_new_key, 'planTier', v_tier);
+
+  ELSIF p_action = 'SET_TIER' THEN
+    v_target_id := (p_params->>'id')::uuid;
+    v_tier := upper(trim(coalesce(p_params->>'planTier', 'PROMAX')));
+    IF v_tier NOT IN ('PRO', 'PROMAX') THEN
+      v_tier := 'PROMAX';
+    END IF;
+    UPDATE public.tablo_licenses
+    SET plan_tier = v_tier,
+        is_trial = false,
+        plan_name = CASE WHEN v_tier = 'PROMAX' THEN 'اشتراک ProMax کامل' ELSE 'اشتراک Pro استاندارد' END,
+        max_devices = greatest(max_devices, 2)
+    WHERE id = v_target_id;
+    RETURN jsonb_build_object('ok', true);
 
   ELSIF p_action = 'EXTEND_LICENSE' THEN
     v_target_id := (p_params->>'id')::uuid;
@@ -347,5 +525,6 @@ GRANT EXECUTE ON FUNCTION public.tablo_keepalive() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.tablo_is_initialized() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.tablo_bootstrap_secrets(text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.tablo_publish_snapshot(text, jsonb) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.tablo_verify_and_fetch(text, text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.tablo_claim_trial(text, text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.tablo_verify_and_fetch(text, text, text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.tablo_admin_action(text, text, jsonb) TO anon, authenticated;
