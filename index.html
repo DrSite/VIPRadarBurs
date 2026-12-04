@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رادار هوشمند پول بورس (نسخه VIP)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --accent: #047857; --accent-soft: #ecfdf5;
+      --danger: #be123c; --danger-soft: #fff1f2; --warn: #b45309; --warn-soft: #fffbeb;
+      --info: #1d4ed8; --info-soft: #eff6ff;
+    }
+    html.dark {
+      --bg: #050810; --card: #0f172a; --ink: #f1f5f9; --muted: #94a3b8;
+      --border: #1e293b; --accent: #10b981; --accent-soft: rgba(16,185,129,0.14);
+      --danger: #fb7185; --danger-soft: rgba(244,63,94,0.14); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.14);
+      --info: #60a5fa; --info-soft: rgba(59,130,246,0.14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Tahoma, Vazirmatn, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .brand { font-weight: 800; font-size: 16px; color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 2px; font-family: monospace; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .input { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 13px; width: 100%; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 13px; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+    .b-buy { background: var(--accent-soft); color: var(--accent); }
+    .b-hold { background: var(--info-soft); color: var(--info); }
+    .b-sell { background: var(--danger-soft); color: var(--danger); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-muted { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .pos { color: var(--accent); font-weight: 700; }
+    .neg { color: var(--danger); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; }
+    tr:hover td { background: rgba(148,163,184,0.08); }
+    .signal-item { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 9px; cursor: pointer; }
+    .signal-item:hover { border-color: var(--accent); }
+    .chip-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600; }
+    .chip-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .hidden { display: none !important; }
+    .login-wrap { max-width: 460px; margin: 48px auto; padding: 14px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="row">
+      <span class="brand">رادار هوشمند پول بورس (نسخه VIP)</span>
+      <span id="live-status" class="badge b-muted">در انتظار ورود لایسنس</span>
+    </div>
+    <div class="row">
+      <span id="lic-badge" class="muted"></span>
+      <button id="theme-btn" type="button" class="btn">تم مشکی</button>
+      <button id="refresh-btn" type="button" class="btn hidden">بروزرسانی</button>
+      <button id="logout-btn" type="button" class="btn btn-danger hidden">خروج</button>
+    </div>
+  </header>
+
+  <!-- Gate / License Login -->
+  <section id="auth-gate" class="login-wrap">
+    <div class="card">
+      <h2 style="margin:0 0 8px 0;font-size:18px;">فعال‌سازی اشتراک کاربری</h2>
+      <p class="muted" style="margin:0 0 14px 0;">
+        برای مشاهده سیگنال‌های زنده خرید و فروش، سوپر فیلتر میکس و رصد لحظه‌ای صنایع، کد لایسنس اختصاصی خود را وارد کنید.
+      </p>
+      <div id="cfg-box" class="hidden" style="margin-bottom:12px;">
+        <label class="muted">آدرس Supabase:</label>
+        <input id="cfg-url" class="input mono" dir="ltr" placeholder="https://xxxx.supabase.co" style="margin:4px 0 8px 0;" />
+        <label class="muted">کلید عمومی (Anon Key):</label>
+        <input id="cfg-key" class="input mono" dir="ltr" placeholder="eyJ..." style="margin-top:4px;" />
+      </div>
+      <form id="login-form">
+        <label class="muted" style="font-weight:700;">کد لایسنس اشتراک:</label>
+        <input id="license-input" class="input mono" dir="ltr" autocomplete="off" placeholder="مثال: PRO-A1B2-C3D4" style="margin:6px 0 10px 0;font-size:15px;" required />
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;padding:10px;">ورود و دریافت سیگنال زنده</button>
+      </form>
+      <div id="login-err" class="neg" style="margin-top:10px;font-size:13px;"></div>
+      <div class="muted" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+        برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید.
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Unlocked Subscriber Workspace -->
+  <main id="app-main" class="container hidden">
+    <div id="overview-cards" class="grid-4"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="signals">۱. سیگنال خرید و سبد من</button>
+      <button type="button" class="tab-btn" data-tab="sectors">۲. ردپای پول در صنایع</button>
+      <button type="button" class="tab-btn" data-tab="metals">۳. طلا، نقره و حباب NAV</button>
+      <button type="button" class="tab-btn" data-tab="screener">۴. سوپر فیلتر میکس و P/E</button>
+      <button type="button" class="tab-btn" data-tab="symbol">۵. جزئیات تابلو نماد</button>
+    </div>
+
+    <!-- Tab 1: Action Signals & Portfolio -->
+    <section id="tab-signals">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <strong style="color:var(--accent);font-size:15px;">الان کدومو بخرم؟ (بهترین‌های بازار)</strong>
+              <div class="muted">مرتب شده از قوی‌ترین قدرت خریدار و امتیاز اعتماد</div>
+            </div>
+            <label class="row" style="font-size:12.5px;font-weight:700;cursor:pointer;">
+              <input id="buy-ready-chk" type="checkbox" checked />
+              <span>فقط آماده خرید (بدون صف قفل + ارزنده)</span>
+            </label>
+          </div>
+          <div id="buy-list"></div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:10px;">
+            <strong style="color:var(--danger);font-size:15px;">اگر دارم کدومو بفروشم؟ (رصد سبد من)</strong>
+            <div class="muted">نمادهایی که داری اضافه کن تا لحظه‌ای وضعیت نگهداری یا هشدار خروج ببینی</div>
+          </div>
+          <form id="hold-form" class="row" style="margin-bottom:10px;">
+            <input id="hold-input" class="input" style="flex:1;" placeholder="نام نماد (مثلاً فولاد، اهرم، عیار)..." />
+            <button type="submit" class="btn btn-primary">+ دارم</button>
+          </form>
+          <div id="hold-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Sectors & Ready Leaders -->
+    <section id="tab-sectors" class="hidden">
+      <div class="card">
+        <strong style="font-size:15px;">لیدرهای آماده خرید همین لحظه در صنایع پیشرو</strong>
+        <div class="muted" style="margin-bottom:8px;">سبز = آماده خرید بدون صف قفل و زیر P/E گروه · کهربایی = صف خرید · قرمز = زیان‌ده</div>
+        <div id="ready-leaders-strip" class="row" style="margin-bottom:14px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>صنعت</th>
+                <th>شاخص</th>
+                <th>قدرت خریدار</th>
+                <th>خالص پول</th>
+                <th>P/E گروه</th>
+                <th>لیدرها</th>
+              </tr>
+            </thead>
+            <tbody id="sectors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Gold & Silver + NAV -->
+    <section id="tab-metals" class="hidden">
+      <div class="card">
+        <strong style="font-size:15px;">صندوق‌های طلا، نقره و حباب قیمت نسبت به NAV</strong>
+        <div class="muted" style="margin-bottom:10px;">کلیک روی هر صندوق برای مشاهده وضعیت دقیق</div>
+        <div id="metals-body"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Screener & Mix -->
+    <section id="tab-screener" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:15px;">سوپر فیلتر میکس و شکار P/E کمتر از گروه</strong>
+            <div id="screener-count" class="muted"></div>
+          </div>
+          <input id="screener-search" class="input" style="max-width:220px;" placeholder="فیلتر اسم یا نماد..." />
+        </div>
+        <div class="row" id="preset-chips" style="margin-bottom:10px;">
+          <button type="button" class="chip-btn active" data-preset="MIX">سوپر فیلتر میکس</button>
+          <button type="button" class="chip-btn" data-preset="UNDERVALUED_PE">P/E کمتر از گروه</button>
+          <button type="button" class="chip-btn" data-preset="SMART_MONEY">ورود پول هوشمند</button>
+          <button type="button" class="chip-btn" data-preset="BUYER_POWER">قدرت خریدار بالا</button>
+          <button type="button" class="chip-btn" data-preset="ETF_GOLD_LEV">صندوق طلا و اهرمی</button>
+          <button type="button" class="chip-btn" data-preset="ALL">کل بازار فعال</button>
+        </div>
+        <div id="mix-bar" class="card" style="background:var(--accent-soft);margin-bottom:10px;padding:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <span style="font-size:12.5px;font-weight:700;">تعداد شروط هم‌زمان:</span>
+            <div class="row" id="mix-min-chips">
+              <button type="button" class="chip-btn" data-min="6">۶/۶</button>
+              <button type="button" class="chip-btn active" data-min="5">۵+/۶</button>
+              <button type="button" class="chip-btn" data-min="4">۴+/۶</button>
+              <button type="button" class="chip-btn" data-min="3">۳+/۶</button>
+            </div>
+          </div>
+          <label class="row" style="margin-top:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input id="mix-ready-chk" type="checkbox" checked />
+            <span>فقط آماده خرید فوری (حذف صف قفل + زیان‌ده + فقط زیر P/E گروه یا حباب منفی)</span>
+          </label>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>نماد / گروه</th>
+                <th>آخرین</th>
+                <th>P/E (گروه)</th>
+                <th>NAV / P/NAV</th>
+                <th>قدرت خریدار</th>
+                <th>پول حقیقی</th>
+                <th>حکم خرید / نگهداری</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Symbol Detail -->
+    <section id="tab-symbol" class="hidden">
+      <div class="card">
+        <form id="sym-search-form" class="row" style="margin-bottom:12px;">
+          <input id="sym-search-input" class="input" style="max-width:280px;" placeholder="نام نماد (مثلاً عیار، اهرم، فولاد)..." />
+          <button type="submit" class="btn btn-primary">مشاهده تابلو نماد</button>
+        </form>
+        <div id="symbol-detail-box" class="muted">روی هر نمادی در تب‌های قبلی کلیک کنید یا اینجا جستجو کنید.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+
+    const state = {
+      url: SUPABASE_URL,
+      key: SUPABASE_ANON_KEY,
+      licenseKey: '',
+      deviceId: '',
+      snapshot: null,
+      licenseInfo: null,
+      publishedAt: null,
+      activeTab: 'signals',
+      buyReadyOnly: true,
+      mixReadyOnly: true,
+      mixMin: 5,
+      preset: 'MIX',
+      screenerQuery: '',
+      selectedSymbolTicker: '',
+      holdings: ['عیار', 'اهرم'],
+      pollTimer: null
+    };
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function fmtMoney(b) {
+      const v = Number(b || 0);
+      const abs = Math.abs(v);
+      const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+      return abs >= 1000 ? sign + (abs / 1000).toFixed(2) + ' همت' : sign + abs.toFixed(1) + ' م‌ت';
+    }
+
+    function getDeviceId() {
+      let id = localStorage.getItem('tablo_device_uid');
+      if (!id || id.length < 8) {
+        id = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
+        localStorage.setItem('tablo_device_uid', id);
+      }
+      return id;
+    }
+
+    function loadHoldings() {
+      try {
+        const raw = localStorage.getItem('tablo_sub_holdings');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) state.holdings = parsed;
+        }
+      } catch {}
+    }
+
+    function saveHoldings() {
+      try { localStorage.setItem('tablo_sub_holdings', JSON.stringify(state.holdings)); } catch {}
+    }
+
+    async function callRpc(fnName, body) {
+      const base = (state.url || '').replace(/\/+$/, '');
+      if (!base || !state.key) throw new Error('تنظیمات Supabase در صفحه تکمیل نشده است.');
+      const res = await fetch(base + '/rest/v1/rpc/' + fnName, {
+        method: 'POST',
+        headers: {
+          'apikey': state.key,
+          'Authorization': 'Bearer ' + state.key,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body || {})
+      });
+      if (!res.ok) throw new Error('خطای ارتباط با سرور اشتراک (' + res.status + ')');
+      return await res.json();
+    }
+
+    function isRowReady(r) {
+      if (!r || r.isLossMaking) return false;
+      if (r.queueStatus === 'BUY_QUEUE' || r.queueStatus === 'SELL_QUEUE') return false;
+      if (Number(r.buyerPower || 0) < 1.15 || Number(r.netRealMoneyTomanB || 0) <= 0) return false;
+      if (r.isEtf) return r.navBubblePct == null || Number(r.navBubblePct) <= 0.5;
+      return Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe);
+    }
+
+    function getAllRows() {
+      return (state.snapshot && Array.isArray(state.snapshot.screenerItems)) ? state.snapshot.screenerItems : [];
+    }
+
+    function renderOverview() {
+      const ov = (state.snapshot && state.snapshot.overview) || {};
+      const cards = [
+        { l: 'شاخص کل', v: fmtNum(ov.totalIndexValue), sub: (ov.totalIndexChangePct >= 0 ? '+' : '') + Number(ov.totalIndexChangePct || 0).toFixed(2) + '%', cls: Number(ov.totalIndexChangePct || 0) >= 0 ? 'pos' : 'neg' },
+        { l: 'هم‌وزن', v: fmtNum(ov.equalIndexValue), sub: (ov.equalIndexChangePct >= 0 ? '+' : '') + Number(ov.equalIndexChangePct || 0).toFixed(2) + '%', cls: Number(ov.equalIndexChangePct || 0) >= 0 ? 'pos' : 'neg' },
+        { l: 'خالص پول حقیقی بازار', v: fmtMoney(ov.marketNetRealTomanB), sub: 'جریان امروز کل بازار', cls: Number(ov.marketNetRealTomanB || 0) >= 0 ? 'pos' : 'neg' },
+        { l: 'قدرت خریدار کل', v: Number(ov.marketBuyerPower || 0).toFixed(2), sub: 'میانگین سرانه خرید/فروش', cls: Number(ov.marketBuyerPower || 0) >= 1.1 ? 'pos' : 'neg' }
+      ];
+      document.getElementById('overview-cards').innerHTML = cards.map(c =>
+        '<div class="card" style="margin-bottom:0;"><div class="stat-label">' + esc(c.l) + '</div><div class="stat-val ' + c.cls + '">' + esc(c.v) + '</div><div class="muted">' + esc(c.sub) + '</div></div>'
+      ).join('');
+    }
+
+    function openSymbol(ticker) {
+      state.selectedSymbolTicker = ticker;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'symbol'));
+      ['signals','sectors','metals','screener','symbol'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== 'symbol');
+      });
+      renderSymbolDetail();
+    }
+
+    function renderSignals() {
+      const rows = getAllRows();
+      const buyBase = rows.filter(r => r.actionVerdict && (r.actionVerdict.buyAction === 'STRONG_BUY' || r.actionVerdict.buyAction === 'STEP_BUY'));
+      const filtered = state.buyReadyOnly ? buyBase.filter(isRowReady) : buyBase;
+      filtered.sort((a, b) => (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0)));
+
+      const buyEl = document.getElementById('buy-list');
+      if (!filtered.length) {
+        buyEl.innerHTML = '<div class="muted">در لحظه فعلی نمادی با شرایط کامل آماده خرید یافت نشد (می‌توانید تیک فیلتر بالا را بردارید).</div>';
+      } else {
+        buyEl.innerHTML = filtered.slice(0, 35).map(r => {
+          const ready = isRowReady(r);
+          const peText = r.isEtf && r.nav ? ('NAV ' + fmtNum(r.nav) + (r.navBubblePct != null ? ' (' + r.navBubblePct + '%)' : '')) : (r.pe ? ('P/E ' + r.pe + ' / ' + (r.sectorPe || '—')) : '');
+          return '<div class="signal-item" data-sym="' + esc(r.ticker) + '">'
+            + '<div class="row" style="justify-content:space-between;">'
+            + '<div class="row"><strong>' + esc(r.ticker) + '</strong> <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">' + (r.lastPct >= 0 ? '+' : '') + Number(r.lastPct || 0).toFixed(2) + '%</span> <span class="muted">' + esc(r.sectorName) + '</span></div>'
+            + '<div class="row">' + (ready ? '<span class="badge b-buy">★ آماده خرید</span>' : (r.queueStatus === 'BUY_QUEUE' ? '<span class="badge b-warn">صف خرید قفل</span>' : '')) + '<span class="badge b-buy">' + esc(r.actionVerdict.buyLabelFa) + '</span></div>'
+            + '</div>'
+            + '<div class="muted" style="margin-top:4px;">قدرت ' + Number(r.buyerPower || 0).toFixed(2) + ' · پول ' + fmtMoney(r.netRealMoneyTomanB) + ' · اعتماد ' + Number(r.trustScore || 0) + (peText ? ' · ' + esc(peText) : '') + '</div>'
+            + '</div>';
+        }).join('');
+      }
+
+      const holdEl = document.getElementById('hold-list');
+      holdEl.innerHTML = state.holdings.map(t => {
+        const found = rows.find(r => r.ticker === t);
+        if (!found) {
+          return '<div class="signal-item"><div class="row" style="justify-content:space-between;"><strong>' + esc(t) + '</strong><button type="button" class="btn del-hold" data-t="' + esc(t) + '">حذف</button></div><div class="muted">در لیست امروز معامله نشده است.</div></div>';
+        }
+        const ha = found.actionVerdict ? found.actionVerdict.holderAction : 'HOLD';
+        const badgeCls = (ha === 'SELL_EXIT' || ha === 'TAKE_PROFIT_ALERT') ? 'b-sell' : (ha === 'HOLD_STRONG' ? 'b-buy' : 'b-hold');
+        return '<div class="signal-item" data-sym="' + esc(found.ticker) + '">'
+          + '<div class="row" style="justify-content:space-between;">'
+          + '<div class="row"><strong>' + esc(found.ticker) + '</strong> <span class="mono">' + fmtNum(found.priceLast) + '</span> <span class="' + (found.lastPct >= 0 ? 'pos' : 'neg') + '">' + (found.lastPct >= 0 ? '+' : '') + Number(found.lastPct || 0).toFixed(2) + '%</span></div>'
+          + '<div class="row"><span class="badge ' + badgeCls + '">' + esc(found.actionVerdict ? found.actionVerdict.holderLabelFa : 'نگهداری') + '</span><button type="button" class="btn del-hold" data-t="' + esc(t) + '">×</button></div>'
+          + '</div>'
+          + '<div class="muted" style="margin-top:4px;">قدرت ' + Number(found.buyerPower || 0).toFixed(2) + ' · پول ' + fmtMoney(found.netRealMoneyTomanB) + ' · ' + esc(found.actionVerdict ? found.actionVerdict.exitTriggerFa : '') + '</div>'
+          + '</div>';
+      }).join('');
+
+      document.querySelectorAll('.signal-item[data-sym]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target && e.target.classList.contains('del-hold')) return;
+          openSymbol(el.dataset.sym);
+        });
+      });
+      document.querySelectorAll('.del-hold').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.holdings = state.holdings.filter(x => x !== btn.dataset.t);
+          saveHoldings();
+          renderSignals();
+        });
+      });
+    }
+
+    function renderSectors() {
+      const sectors = (state.snapshot && Array.isArray(state.snapshot.allSectors)) ? state.snapshot.allSectors : [];
+      const readyChips = [];
+      sectors.forEach(s => {
+        (s.topSymbols || []).forEach(sym => {
+          if (sym.readyToBuy && readyChips.length < 18) readyChips.push({ sector: s.sectorName, sym });
+        });
+      });
+      const stripEl = document.getElementById('ready-leaders-strip');
+      stripEl.innerHTML = readyChips.length
+        ? readyChips.map(x => '<button type="button" class="chip-btn sym-jump" data-sym="' + esc(x.sym.ticker) + '" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent);">★ ' + esc(x.sym.ticker) + ' (' + esc(x.sector) + ')</button>').join('')
+        : '<span class="muted">در این لحظه لیدر آماده خرید بدون صف قفل یافت نشد.</span>';
+
+      document.getElementById('sectors-tbody').innerHTML = sectors.map(s => {
+        const leaders = (s.topSymbols || []).map(sym => {
+          const style = sym.readyToBuy
+            ? 'background:var(--accent-soft);color:var(--accent);border-color:var(--accent);'
+            : sym.isLossMaking
+            ? 'background:var(--danger-soft);color:var(--danger);border-color:var(--danger);'
+            : sym.queueStatus === 'BUY_QUEUE'
+            ? 'background:var(--warn-soft);color:var(--warn);border-color:var(--warn);'
+            : '';
+          return '<button type="button" class="chip-btn sym-jump" data-sym="' + esc(sym.ticker) + '" style="margin-left:4px;margin-bottom:4px;' + style + '">' + esc(sym.ticker) + (sym.leaderBadgeFa ? ' · ' + esc(sym.leaderBadgeFa) : '') + '</button>';
+        }).join('');
+        return '<tr>'
+          + '<td><strong>' + esc(s.sectorName) + '</strong><div class="muted">' + esc(s.phaseLabelFa || '') + '</div></td>'
+          + '<td class="mono ' + (s.avgChangePct >= 0 ? 'pos' : 'neg') + '">' + (s.avgChangePct >= 0 ? '+' : '') + Number(s.avgChangePct || 0).toFixed(2) + '%</td>'
+          + '<td class="mono ' + (s.buyerPower >= 1.1 ? 'pos' : 'neg') + '">' + Number(s.buyerPower || 0).toFixed(2) + '</td>'
+          + '<td class="mono ' + (s.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(s.netRealMoneyTomanB) + '</td>'
+          + '<td class="mono">' + (s.sectorPe != null ? s.sectorPe : '—') + '</td>'
+          + '<td>' + leaders + '</td>'
+          + '</tr>';
+      }).join('');
+
+      document.querySelectorAll('.sym-jump').forEach(b => b.addEventListener('click', () => openSymbol(b.dataset.sym)));
+    }
+
+    function renderMetals() {
+      const rows = getAllRows().filter(r => r.isEtf && (r.commodityKind === 'GOLD' || r.commodityKind === 'SILVER' || r.commodityKind === 'LEVERAGED'));
+      rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
+      document.getElementById('metals-body').innerHTML = rows.length
+        ? '<table><thead><tr><th>نماد</th><th>نوع</th><th>آخرین</th><th>NAV / حباب</th><th>قدرت خریدار</th><th>خالص پول</th><th>حکم</th></tr></thead><tbody>'
+          + rows.map(r => '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
+            + '<td><strong>' + esc(r.ticker) + '</strong></td>'
+            + '<td class="muted">' + (r.commodityKind === 'GOLD' ? 'طلا' : r.commodityKind === 'SILVER' ? 'نقره' : 'اهرمی') + '</td>'
+            + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
+            + '<td class="mono">' + (r.nav ? fmtNum(r.nav) : '—') + (r.navBubblePct != null ? ' <span class="' + (r.navBubblePct <= 0 ? 'pos' : 'neg') + '">(' + r.navBubblePct + '%)</span>' : '') + '</td>'
+            + '<td class="mono ' + (r.buyerPower >= 1.1 ? 'pos' : 'neg') + '">' + Number(r.buyerPower || 0).toFixed(2) + '</td>'
+            + '<td class="mono ' + (r.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(r.netRealMoneyTomanB) + '</td>'
+            + '<td><span class="badge ' + (r.actionVerdict && r.actionVerdict.buyAction.includes('BUY') ? 'b-buy' : 'b-hold') + '">' + esc(r.actionVerdict ? r.actionVerdict.buyLabelFa : 'رصد') + '</span></td>'
+            + '</tr>').join('')
+          + '</tbody></table>'
+        : '<div class="muted">داده‌ای موجود نیست.</div>';
+
+      document.querySelectorAll('.sym-row').forEach(tr => tr.addEventListener('click', () => openSymbol(tr.dataset.sym)));
+    }
+
+    function renderScreener() {
+      let rows = getAllRows().slice();
+      const q = state.screenerQuery.trim();
+      if (q) rows = rows.filter(r => (r.ticker && r.ticker.includes(q)) || (r.nameFa && r.nameFa.includes(q)) || (r.sectorName && r.sectorName.includes(q)));
+
+      if (state.preset === 'MIX') {
+        rows = rows.filter(r => Number(r.confluenceCount || 0) >= state.mixMin);
+        if (state.mixReadyOnly) rows = rows.filter(isRowReady);
+        rows.sort((a, b) => (Number(b.confluenceCount || 0) - Number(a.confluenceCount || 0)) || (Number(b.trustScore || 0) - Number(a.trustScore || 0)));
+      } else if (state.preset === 'UNDERVALUED_PE') {
+        rows = rows.filter(r => !r.isEtf && !r.isLossMaking && Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe));
+        rows.sort((a, b) => Number(b.peDiscountPct || 0) - Number(a.peDiscountPct || 0));
+      } else if (state.preset === 'SMART_MONEY') {
+        rows = rows.filter(r => Number(r.netRealMoneyTomanB || 0) > 0);
+        rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
+      } else if (state.preset === 'BUYER_POWER') {
+        rows = rows.filter(r => Number(r.buyerPower || 0) >= 1.2);
+        rows.sort((a, b) => Number(b.buyerPower || 0) - Number(a.buyerPower || 0));
+      } else if (state.preset === 'ETF_GOLD_LEV') {
+        rows = rows.filter(r => r.isEtf);
+        rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
+      } else {
+        rows.sort((a, b) => (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0)));
+      }
+
+      document.getElementById('mix-bar').classList.toggle('hidden', state.preset !== 'MIX');
+      document.getElementById('screener-count').textContent = rows.length + ' نماد منطبق یافته است (کلیک روی ردیف = تابلو جزئیات)';
+
+      document.getElementById('screener-tbody').innerHTML = rows.slice(0, 120).map(r => {
+        const peCell = r.isLossMaking ? '<span class="badge b-sell">زیان‌ده</span>' : (r.pe ? (r.pe + ' / ' + (r.sectorPe || '—') + (r.peDiscountPct > 0 ? ' <span class="pos">(-' + r.peDiscountPct + '%)</span>' : '')) : '—');
+        const navCell = r.nav ? (fmtNum(r.nav) + (r.navBubblePct != null ? ' (' + r.navBubblePct + '%)' : '')) : '—';
+        const verdict = r.actionVerdict || {};
+        return '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
+          + '<td><strong>' + esc(r.ticker) + '</strong> ' + (state.preset === 'MIX' ? '<span class="badge b-buy">' + r.confluenceCount + '/6</span>' : '') + (isRowReady(r) ? ' <span class="badge b-buy">★ آماده</span>' : (r.queueStatus === 'BUY_QUEUE' ? ' <span class="badge b-warn">صف خرید</span>' : '')) + '<div class="muted">' + esc(r.sectorName) + '</div></td>'
+          + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
+          + '<td class="mono">' + peCell + '</td>'
+          + '<td class="mono">' + navCell + '</td>'
+          + '<td class="mono ' + (r.buyerPower >= 1.15 ? 'pos' : 'neg') + '">' + Number(r.buyerPower || 0).toFixed(2) + '</td>'
+          + '<td class="mono ' + (r.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(r.netRealMoneyTomanB) + '</td>'
+          + '<td><span class="badge ' + (verdict.buyAction && verdict.buyAction.includes('BUY') ? 'b-buy' : 'b-hold') + '">' + esc(verdict.buyLabelFa || '—') + '</span> <span class="badge b-muted">' + esc(verdict.holderLabelFa || '—') + '</span></td>'
+          + '</tr>';
+      }).join('');
+
+      document.querySelectorAll('#screener-tbody .sym-row').forEach(tr => tr.addEventListener('click', () => openSymbol(tr.dataset.sym)));
+    }
+
+    function renderSymbolDetail() {
+      const box = document.getElementById('symbol-detail-box');
+      const rows = getAllRows();
+      const sym = rows.find(r => r.ticker === state.selectedSymbolTicker) || rows[0];
+      if (!sym) { box.textContent = 'نمادی یافت نشد.'; return; }
+      const v = sym.actionVerdict || {};
+      box.innerHTML =
+        '<div class="row" style="justify-content:space-between;margin-bottom:10px;">'
+        + '<div><strong style="font-size:18px;">' + esc(sym.ticker) + '</strong> <span class="muted">(' + esc(sym.nameFa) + ' · ' + esc(sym.sectorName) + ')</span></div>'
+        + '<div class="row"><span class="badge b-buy">' + esc(v.buyLabelFa || 'رصد') + '</span><span class="badge b-hold">' + esc(v.holderLabelFa || 'نگهداری') + '</span></div>'
+        + '</div>'
+        + '<div class="grid-4">'
+        + '<div class="card"><div class="stat-label">آخرین قیمت</div><div class="stat-val">' + fmtNum(sym.priceLast) + '</div><div class="muted">' + Number(sym.lastPct || 0).toFixed(2) + '%</div></div>'
+        + '<div class="card"><div class="stat-label">قدرت خریدار / اعتماد</div><div class="stat-val pos">' + Number(sym.buyerPower || 0).toFixed(2) + '</div><div class="muted">امتیاز اعتماد: ' + Number(sym.trustScore || 0) + '</div></div>'
+        + '<div class="card"><div class="stat-label">خالص پول حقیقی</div><div class="stat-val ' + (sym.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sym.netRealMoneyTomanB) + '</div><div class="muted">سرانه خرید: ' + Number(sym.buyPerCapitaM || 0).toFixed(1) + ' م‌ت</div></div>'
+        + '<div class="card"><div class="stat-label">' + (sym.isEtf ? 'NAV / حباب' : 'P/E نماد / گروه') + '</div><div class="stat-val">' + (sym.isEtf ? (sym.nav ? fmtNum(sym.nav) : '—') : (sym.pe || '—')) + '</div><div class="muted">' + (sym.isEtf ? ('حباب: ' + (sym.navBubblePct != null ? sym.navBubblePct + '%' : '—')) : ('گروه: ' + (sym.sectorPe || '—'))) + '</div></div>'
+        + '</div>'
+        + '<div class="card" style="background:var(--accent-soft);">'
+        + '<div><strong>جمع‌بندی:</strong> ' + esc(v.shortReasonFa || sym.signalLabel || '') + '</div>'
+        + '<div class="muted" style="margin-top:4px;"><strong>شرط خروج / نگهداری:</strong> ' + esc(v.exitTriggerFa || '') + '</div>'
+        + '</div>';
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderSignals();
+      renderSectors();
+      renderMetals();
+      renderScreener();
+      renderSymbolDetail();
+    }
+
+    async function fetchAndUpdate(showErrors) {
+      if (!state.licenseKey) return;
+      try {
+        const res = await callRpc('tablo_verify_and_fetch', {
+          p_license_key: state.licenseKey,
+          p_device_id: state.deviceId,
+          p_device_label: navigator.platform || 'Browser'
+        });
+        if (!res.ok) {
+          if (showErrors) document.getElementById('login-err').textContent = res.error || 'خطا در تایید لایسنس';
+          if (res.code === 'EXPIRED' || res.code === 'DISABLED' || res.code === 'DEVICE_LIMIT' || res.code === 'INVALID_KEY') {
+            logout(res.error);
+          }
+          return false;
+        }
+        state.snapshot = res.snapshot || {};
+        state.licenseInfo = res.license;
+        state.publishedAt = res.publishedAt;
+
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('app-main').classList.remove('hidden');
+        document.getElementById('refresh-btn').classList.remove('hidden');
+        document.getElementById('logout-btn').classList.remove('hidden');
+
+        const pubTime = state.publishedAt ? new Date(state.publishedAt).toLocaleTimeString('fa-IR') : 'نامشخص';
+        const statusEl = document.getElementById('live-status');
+        statusEl.textContent = 'زنده · آخرین بروزرسانی: ' + pubTime + ' (' + (res.symbolCount || 0) + ' نماد)';
+        statusEl.className = 'badge b-buy';
+
+        const expFa = res.license && res.license.expiresAt ? new Date(res.license.expiresAt).toLocaleDateString('fa-IR') : '—';
+        document.getElementById('lic-badge').textContent =
+          (res.license.customerName || 'مشترک') + ' · انقضا ' + expFa + ' · دستگاه ' + res.license.devicesUsed + '/' + res.license.maxDevices;
+
+        renderAll();
+        return true;
+      } catch (err) {
+        if (showErrors) document.getElementById('login-err').textContent = err.message || 'خطا در ارتباط';
+        return false;
+      }
+    }
+
+    function logout(reason) {
+      state.licenseKey = '';
+      state.snapshot = null;
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('app-main').classList.add('hidden');
+      document.getElementById('refresh-btn').classList.add('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      document.getElementById('live-status').textContent = 'نیاز به ورود لایسنس';
+      document.getElementById('live-status').className = 'badge b-muted';
+      document.getElementById('lic-badge').textContent = '';
+      if (reason) document.getElementById('login-err').textContent = reason;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      state.deviceId = getDeviceId();
+      loadHoldings();
+      if (!state.url || !state.key) {
+        document.getElementById('cfg-box').classList.remove('hidden');
+      }
+
+      const savedTheme = localStorage.getItem('tablo_sub_theme');
+      if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+      const syncThemeBtn = () => {
+        document.getElementById('theme-btn').textContent = document.documentElement.classList.contains('dark') ? 'تم روشن' : 'تم مشکی';
+      };
+      syncThemeBtn();
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('tablo_sub_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        syncThemeBtn();
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        document.getElementById('login-err').textContent = '';
+        if (!state.url) state.url = document.getElementById('cfg-url').value.trim();
+        if (!state.key) state.key = document.getElementById('cfg-key').value.trim();
+        state.licenseKey = document.getElementById('license-input').value.trim();
+        const btn = document.getElementById('login-submit');
+        btn.disabled = true;
+        btn.textContent = 'در حال بررسی لایسنس...';
+        const ok = await fetchAndUpdate(true);
+        btn.disabled = false;
+        btn.textContent = 'ورود و دریافت سیگنال زنده';
+        if (ok && !state.pollTimer) {
+          state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+        }
+      });
+
+      document.getElementById('refresh-btn').addEventListener('click', () => fetchAndUpdate(true));
+      document.getElementById('logout-btn').addEventListener('click', () => logout(''));
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          ['signals','sectors','metals','screener','symbol'].forEach(t => {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+          });
+        });
+      });
+
+      document.getElementById('buy-ready-chk').addEventListener('change', (e) => {
+        state.buyReadyOnly = !!e.target.checked;
+        renderSignals();
+      });
+
+      document.getElementById('hold-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('hold-input').value.trim();
+        if (val && !state.holdings.includes(val)) {
+          state.holdings.unshift(val);
+          saveHoldings();
+          renderSignals();
+        }
+        document.getElementById('hold-input').value = '';
+      });
+
+      document.querySelectorAll('#preset-chips .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.preset = btn.dataset.preset;
+          document.querySelectorAll('#preset-chips .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderScreener();
+        });
+      });
+
+      document.querySelectorAll('#mix-min-chips .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mixMin = Number(btn.dataset.min || 5);
+          document.querySelectorAll('#mix-min-chips .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderScreener();
+        });
+      });
+
+      document.getElementById('mix-ready-chk').addEventListener('change', (e) => {
+        state.mixReadyOnly = !!e.target.checked;
+        renderScreener();
+      });
+
+      document.getElementById('screener-search').addEventListener('input', (e) => {
+        state.screenerQuery = e.target.value || '';
+        renderScreener();
+      });
+
+      document.getElementById('sym-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('sym-search-input').value.trim();
+        const match = getAllRows().find(r => r.ticker === q || (r.ticker && r.ticker.includes(q)));
+        if (match) {
+          state.selectedSymbolTicker = match.ticker;
+          renderSymbolDetail();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

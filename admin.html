@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت لایسنس‌ها</title>
+  <style>
+    body { margin: 0; font-family: Tahoma, system-ui, sans-serif; background: #f8fafc; color: #0f172a; font-size: 14px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; width: 100%; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: #047857; color: #fff; border-color: #047857; }
+    .btn-danger { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+    .muted { color: #64748b; font-size: 12.5px; }
+    .pos { color: #047857; font-weight: 700; }
+    .neg { color: #be123c; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card row" style="justify-content:space-between;">
+      <div>
+        <strong style="font-size:17px;color:#047857;">پنل مدیریت اشتراک و لایسنس</strong>
+        <div id="snap-status" class="muted">در حال بررسی وضعیت Supabase...</div>
+      </div>
+      <div id="admin-logout-wrap" class="hidden">
+        <button id="admin-refresh-btn" type="button" class="btn">بروزرسانی لیست</button>
+        <button id="admin-logout-btn" type="button" class="btn btn-danger">قفل پنل</button>
+      </div>
+    </div>
+
+    <!-- First-Run Bootstrap Claim (Only visible before secrets are claimed) -->
+    <div id="bootstrap-card" class="card hidden" style="border-color:#10b981;background:#ecfdf5;">
+      <h3 style="margin:0 0 8px 0;">راه‌اندازی اولیه امنیت (فقط یک‌بار برای همیشه)</h3>
+      <p class="muted" style="margin:0 0 12px 0;">
+        یک رمز عبور برای ورود به این پنل ادمین و یک «کلید ارسال» برای اکستنشن شخصی خودتان انتخاب کنید (هر دو به‌صورت رمزنگاری‌شده در Supabase ذخیره می‌شوند).
+      </p>
+      <form id="bootstrap-form" class="row">
+        <input id="boot-admin" type="password" class="input" style="max-width:260px;" placeholder="رمز ادمین (حداقل ۶ کاراکتر)" required />
+        <input id="boot-pub" type="password" class="input" style="max-width:280px;" placeholder="کلید ارسال اکستنشن (حداقل ۸ کاراکتر)" required />
+        <button type="submit" class="btn btn-primary">ثبت نهایی رمزها</button>
+      </form>
+      <div id="boot-msg" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="admin-login-card" class="card hidden" style="max-width:460px;">
+      <h3 style="margin:0 0 8px 0;">ورود مدیر</h3>
+      <div id="adm-cfg" class="hidden" style="margin-bottom:10px;">
+        <input id="adm-url" class="input mono" dir="ltr" placeholder="Supabase URL" style="margin-bottom:6px;" />
+        <input id="adm-key" class="input mono" dir="ltr" placeholder="Supabase Anon Key" />
+      </div>
+      <form id="admin-login-form" class="row">
+        <input id="admin-pass-input" type="password" class="input" autocomplete="off" placeholder="رمز ادمین..." required />
+        <button type="submit" class="btn btn-primary" style="width:100%;">ورود به مدیریت لایسنس</button>
+      </form>
+      <div id="admin-login-err" class="neg" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-main" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px 0;">ساخت کد لایسنس جدید</h3>
+        <form id="create-lic-form" class="row">
+          <input id="c-name" class="input" style="max-width:170px;" placeholder="نام مشتری" required />
+          <input id="c-plan" class="input" style="max-width:140px;" value="ماهانه" placeholder="نام پلن" />
+          <input id="c-days" type="number" class="input mono" style="max-width:100px;" value="30" min="1" placeholder="روز" />
+          <input id="c-dev" type="number" class="input mono" style="max-width:100px;" value="2" min="1" max="10" placeholder="دستگاه" />
+          <input id="c-key" class="input mono" dir="ltr" style="max-width:180px;" placeholder="کد دلخواه (خالی=خودکار)" />
+          <button type="submit" class="btn btn-primary">+ ساخت لایسنس</button>
+        </form>
+        <div id="create-result" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <h3 style="margin:0 0 10px 0;">فهرست لایسنس‌های صادرشده</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>کد لایسنس</th>
+              <th>مشتری / پلن</th>
+              <th>دستگاه‌ها</th>
+              <th>تاریخ انقضا</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="lic-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+
+    // Keep admin secret strictly in JS memory
+    const adminState = {
+      url: SUPABASE_URL,
+      key: SUPABASE_ANON_KEY,
+      secret: ''
+    };
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function rpc(name, body) {
+      const base = (adminState.url || '').replace(/\/+$/, '');
+      if (!base || !adminState.key) throw new Error('آدرس و کلید Supabase را وارد کنید.');
+      const r = await fetch(base + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        headers: {
+          'apikey': adminState.key,
+          'Authorization': 'Bearer ' + adminState.key,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body || {})
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    }
+
+    async function loadLicenses() {
+      const res = await rpc('tablo_admin_action', { p_admin_secret: adminState.secret, p_action: 'LIST_LICENSES', p_params: {} });
+      if (!res.ok) {
+        document.getElementById('admin-login-err').textContent = res.error || 'خطای احراز هویت';
+        return false;
+      }
+      document.getElementById('admin-login-card').classList.add('hidden');
+      document.getElementById('admin-main').classList.remove('hidden');
+      document.getElementById('admin-logout-wrap').classList.remove('hidden');
+
+      const snapStr = res.snapshotPublishedAt
+        ? ('آخرین پخش زنده اکستنشن شما: ' + new Date(res.snapshotPublishedAt).toLocaleString('fa-IR') + ' (' + res.snapshotSymbolCount + ' نماد)')
+        : 'هنوز دیتایی از اکستنشن شخصی ارسال نشده است.';
+      document.getElementById('snap-status').textContent = snapStr;
+
+      const list = Array.isArray(res.licenses) ? res.licenses : [];
+      document.getElementById('lic-tbody').innerHTML = list.map(l => {
+        const exp = new Date(l.expires_at);
+        const isExp = exp.getTime() <= Date.now();
+        return '<tr>'
+          + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
+          + '<td>' + esc(l.customer_name) + '<div class="muted">' + esc(l.plan_name) + '</div></td>'
+          + '<td class="mono">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</td>'
+          + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
+          + '<td class="' + (l.is_active ? 'pos' : 'neg') + '">' + (l.is_active ? 'فعال' : 'مسدود') + '</td>'
+          + '<td class="row">'
+          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
+          + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
+          + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
+          + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>'
+          + '</td>'
+          + '</tr>';
+      }).join('');
+
+      document.querySelectorAll('.act-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await rpc('tablo_admin_action', {
+            p_admin_secret: adminState.secret,
+            p_action: btn.dataset.act,
+            p_params: { id: btn.dataset.id, days: 30 }
+          });
+          await loadLicenses();
+        });
+      });
+      return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!adminState.url || !adminState.key) {
+        document.getElementById('adm-cfg').classList.remove('hidden');
+        document.getElementById('admin-login-card').classList.remove('hidden');
+        return;
+      }
+      try {
+        const init = await rpc('tablo_is_initialized', {});
+        if (init && init.initialized === false) {
+          document.getElementById('bootstrap-card').classList.remove('hidden');
+        } else {
+          document.getElementById('admin-login-card').classList.remove('hidden');
+        }
+      } catch (e) {
+        document.getElementById('snap-status').textContent = 'خطا در اتصال به Supabase (ابتدا فایل SQL را اجرا کنید).';
+        document.getElementById('admin-login-card').classList.remove('hidden');
+      }
+
+      document.getElementById('bootstrap-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const adminPass = document.getElementById('boot-admin').value.trim();
+        const pubPass = document.getElementById('boot-pub').value.trim();
+        const res = await rpc('tablo_bootstrap_secrets', { p_admin_secret: adminPass, p_publisher_secret: pubPass });
+        if (res.ok) {
+          document.getElementById('bootstrap-card').classList.add('hidden');
+          adminState.secret = adminPass;
+          await loadLicenses();
+        } else {
+          document.getElementById('boot-msg').innerHTML = '<span class="neg">' + esc(res.error) + '</span>';
+        }
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!adminState.url) adminState.url = document.getElementById('adm-url').value.trim();
+        if (!adminState.key) adminState.key = document.getElementById('adm-key').value.trim();
+        adminState.secret = document.getElementById('admin-pass-input').value.trim();
+        await loadLicenses();
+      });
+
+      document.getElementById('create-lic-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await rpc('tablo_admin_action', {
+          p_admin_secret: adminState.secret,
+          p_action: 'CREATE_LICENSE',
+          p_params: {
+            customerName: document.getElementById('c-name').value.trim(),
+            planName: document.getElementById('c-plan').value.trim(),
+            days: Number(document.getElementById('c-days').value || 30),
+            maxDevices: Number(document.getElementById('c-dev').value || 2),
+            licenseKey: document.getElementById('c-key').value.trim()
+          }
+        });
+        if (res.ok) {
+          document.getElementById('create-result').innerHTML = '<span class="pos">لایسنس ساخته شد: <span class="mono" dir="ltr">' + esc(res.licenseKey) + '</span></span>';
+          document.getElementById('c-name').value = '';
+          document.getElementById('c-key').value = '';
+          await loadLicenses();
+        }
+      });
+
+      document.getElementById('admin-refresh-btn').addEventListener('click', loadLicenses);
+      document.getElementById('admin-logout-btn').addEventListener('click', () => {
+        adminState.secret = '';
+        document.getElementById('admin-main').classList.add('hidden');
+        document.getElementById('admin-logout-wrap').classList.add('hidden');
+        document.getElementById('admin-login-card').classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
