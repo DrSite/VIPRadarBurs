@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>رادار هوشمند پول بورس (نسخه VIP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -18,24 +21,27 @@
       --info: #60a5fa; --info-soft: rgba(59,130,246,0.14);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Tahoma, Vazirmatn, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-    .brand { font-weight: 800; font-size: 16px; color: var(--accent); }
+    body { margin: 0; font-family: "Vazirmatn", Tahoma, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.65; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: var(--card); border-top: 3px solid var(--accent); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .brand { font-weight: 800; font-size: 16px; color: var(--accent); white-space: nowrap; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 18px; font-weight: 800; margin-top: 2px; font-family: monospace; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer; font-size: 13px; font-weight: 600; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 19px; font-weight: 800; margin-top: 3px; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer; font-size: 12.5px; font-weight: 600; transition: background-color 0.15s ease, border-color 0.15s ease; }
+    .btn:hover { background: var(--bg); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
     .input { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 13px; width: 100%; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 13px; }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+    .tab-btn { padding: 8px 14px; border-radius: 7px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 12.5px; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .b-buy { background: var(--accent-soft); color: var(--accent); }
     .b-hold { background: var(--info-soft); color: var(--info); }
     .b-sell { background: var(--danger-soft); color: var(--danger); }
@@ -44,17 +50,39 @@
     .pos { color: var(--accent); font-weight: 700; }
     .neg { color: var(--danger); font-weight: 700; }
     .muted { color: var(--muted); font-size: 12.5px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; }
     th { font-size: 12px; color: var(--muted); font-weight: 700; }
     tr:hover td { background: rgba(148,163,184,0.08); }
-    .signal-item { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 9px; cursor: pointer; }
+    .signal-item { border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.15s ease; }
     .signal-item:hover { border-color: var(--accent); }
-    .chip-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600; }
+    .meter-wrap { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .meter-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.2s ease; }
+    .rsi-track { width: 76px; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .rsi-fill { height: 100%; border-radius: 99px; }
+    .chip-btn { padding: 5px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .chip-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
     .hidden { display: none !important; }
     .login-wrap { max-width: 460px; margin: 48px auto; padding: 14px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .laghmeh-box { margin-top: 8px; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .laghmeh-box.golden { border-color: var(--accent); background: var(--accent-soft); }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 7px; }
+    .plan-cell { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 11.5px; }
+    .plan-cell .lbl { color: var(--muted); display: block; font-size: 10.5px; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .chk-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); color: var(--muted); background: var(--card); }
+    .chk-pill.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .book5-wrap { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 11.5px; flex-wrap: wrap; }
+    .book5-bar { flex: 1; min-width: 90px; height: 6px; border-radius: 99px; background: var(--danger-soft); overflow: hidden; display: flex; }
+    .book5-buy { background: var(--accent); height: 100%; }
+    .book5-sell { background: var(--danger); height: 100%; }
+    .b-c2c { background: var(--info-soft); color: var(--info); }
+    .b-laggard { background: rgba(124,58,237,0.14); color: #7c3aed; }
+    html.dark .b-laggard { color: #c4b5fd; }
+    .b-candle { background: rgba(6,182,212,0.14); color: #0e7490; }
+    html.dark .b-candle { color: #67e8f9; }
   </style>
 </head>
 <body>
@@ -111,25 +139,41 @@
     <div id="overview-cards" class="grid-4"></div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="signals">۱. سیگنال خرید و سبد من</button>
+      <button type="button" class="tab-btn active" data-tab="signals">۱. شکار لقمه آماده و سبد من</button>
       <button type="button" class="tab-btn" data-tab="sectors">۲. ردپای پول در صنایع</button>
       <button type="button" class="tab-btn" data-tab="metals">۳. طلا، نقره و حباب NAV</button>
       <button type="button" class="tab-btn" data-tab="screener">۴. اسکنر و سوپر فیلتر</button>
-      <button type="button" class="tab-btn" data-tab="symbol">۵. جزئیات تابلو نماد</button>
+      <button type="button" class="tab-btn" data-tab="technical">۵. تحلیل تکنیکال (ایچیموکو · مکدی · کندل · پیوت)</button>
+      <button type="button" class="tab-btn" data-tab="symbol">۶. جزئیات تابلو نماد</button>
     </div>
 
     <!-- Tab 1: Action Signals & Portfolio -->
     <section id="tab-signals">
       <div class="grid-2">
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
             <div>
-              <strong style="color:var(--accent);font-size:15px;">الان کدومو بخرم؟ (بهترین‌های بازار)</strong>
-              <div class="muted">مرتب شده از قوی‌ترین قدرت خریدار و امتیاز اعتماد</div>
+              <strong style="color:var(--accent);font-size:15px;">میز شکار و لقمه آماده (ورود · حد ضرر · تارگت · R:R)</strong>
+              <div class="muted">حذف صف خرید قفل و درآمد ثابت · چک‌لیست ۵تایی تابلو، اردربوک ۵ سطر، حجم مبنا، کدبه‌کد و کندل روزانه</div>
             </div>
-            <label class="row" style="font-size:12.5px;font-weight:700;cursor:pointer;">
+          </div>
+          <div class="row" id="buy-filter-chips" style="margin-bottom:8px;">
+            <button type="button" class="chip-btn active" data-buyf="ALL">همه شکارهای پاک</button>
+            <button type="button" class="chip-btn" data-buyf="PREMOVE">فقط قبل حرکت (چارت‌بکر)</button>
+            <button type="button" class="chip-btn" data-buyf="GOLDEN">فقط لقمه آماده (۵/۵ تیک)</button>
+            <button type="button" class="chip-btn" data-buyf="STOCK">فقط سهام</button>
+            <button type="button" class="chip-btn" data-buyf="ETF">صندوق طلا/اهرمی</button>
+            <button type="button" class="chip-btn" data-buyf="LAGGARD">جامانده صنعت</button>
+            <button type="button" class="chip-btn" data-buyf="C2C">کد به کد</button>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <label class="row" style="font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="buy-sniper-chk" type="checkbox" checked />
+              <span>حالت شکار قبل حرکت (حذف اشباع و سقف)</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:700;cursor:pointer;">
               <input id="buy-ready-chk" type="checkbox" checked />
-              <span>فقط آماده خرید (بدون صف قفل + ارزنده)</span>
+              <span>آماده خرید (زیر P/E گروه)</span>
             </label>
           </div>
           <div id="buy-list"></div>
@@ -194,6 +238,13 @@
         </div>
         <div class="row" id="preset-chips" style="margin-bottom:10px;">
           <button type="button" class="chip-btn active" data-preset="MIX">سوپر فیلتر میکس (ProMax)</button>
+          <button type="button" class="chip-btn" data-preset="GOLDEN_SNIPER">لقمه آماده طلایی (۴+/۵ تیک)</button>
+          <button type="button" class="chip-btn" data-preset="SNIPER_HUNT">شکار قبل از رشد (زیر +۲.۳۵٪)</button>
+          <button type="button" class="chip-btn" data-preset="CODE_TO_CODE">کد به کد حقوقی به حقیقی</button>
+          <button type="button" class="chip-btn" data-preset="SUSPICIOUS_VOL">حجم مشکوک + عبور از مبنا</button>
+          <button type="button" class="chip-btn" data-preset="CLOSING_TICK">جمع‌آوری و تیک آخر بازار</button>
+          <button type="button" class="chip-btn" data-preset="SECTOR_LAGGARD">جامانده صنعت پیشرو</button>
+          <button type="button" class="chip-btn" data-preset="FEAR_ORDER">اردر ترس / اردربوک قوی</button>
           <button type="button" class="chip-btn" data-preset="UNDERVALUED_PE">P/E کمتر از گروه</button>
           <button type="button" class="chip-btn" data-preset="SMART_MONEY">ورود پول هوشمند</button>
           <button type="button" class="chip-btn" data-preset="BUYER_POWER">قدرت خریدار بالا</button>
@@ -204,7 +255,7 @@
         <div id="promax-lock-card" class="card hidden" style="border-color:var(--warn);background:var(--warn-soft);margin-bottom:12px;">
           <strong style="color:var(--warn);font-size:14.5px;">بخش «سوپر فیلتر میکس (چند شرط هم‌زمان)» مخصوص اشتراک ProMax است</strong>
           <div class="muted" style="margin-top:4px;color:var(--ink);">
-            اشتراک فعلی شما در سطح <strong>Pro</strong> قرار دارد. همه ابزارهای دیگر (سیگنال خرید، سبد فروش، لیدرهای صنایع، طلا و نقره و بقیه فیلترهای اسکنر) برایتان باز هستند. برای فعال‌سازی سوپرفیلتر میکس به سطح <strong>ProMax</strong> ارتقا دهید.
+            اشتراک فعلی شما در سطح <strong>Pro</strong> قرار دارد. همه ابزارهای دیگر (لقمه آماده، کدبه‌کد، حجم مشکوک، تیک آخر بازار، جامانده صنعت، لیدرها و سایر فیلترها) برایتان باز هستند. برای فعال‌سازی سوپرفیلتر میکس به سطح <strong>ProMax</strong> ارتقا دهید.
           </div>
         </div>
 
@@ -227,13 +278,13 @@
           <table>
             <thead>
               <tr>
-                <th>نماد / گروه</th>
+                <th>نماد / سیگنال تابلویی</th>
                 <th>آخرین</th>
                 <th>P/E (گروه)</th>
                 <th>NAV / P/NAV</th>
-                <th>قدرت خریدار</th>
-                <th>پول حقیقی</th>
-                <th>حکم خرید / نگهداری</th>
+                <th>اردربوک ۵س / حجم</th>
+                <th>قدرت / پول</th>
+                <th>پلن R:R / حکم</th>
               </tr>
             </thead>
             <tbody id="screener-tbody"></tbody>
@@ -242,7 +293,48 @@
       </div>
     </section>
 
-    <!-- Tab 5: Symbol Detail -->
+    <!-- Tab 5: Classic Technical Analysis -->
+    <section id="tab-technical" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:15px;">سیگنال‌های کلاسیک تحلیل تکنیکال، کندل‌شناسی و پیوت روزانه</strong>
+            <div id="tech-count" class="muted">ایچیموکو (۹/۲۶/۵۲) · مکدی (۱۲/۲۶/۹) · RSI (۱۴) · مووینگ ۹/۵۰/۲۰۰ · کندل بازگشتی · واگرایی و پیوت</div>
+          </div>
+          <input id="tech-search" class="input" style="max-width:220px;" placeholder="جستجوی نماد یا گروه..." />
+        </div>
+        <div class="row" id="tech-filter-chips" style="margin-bottom:10px;">
+          <button type="button" class="chip-btn active" data-tech="ALL_TECH">همه نمادهای تکنیکالی</button>
+          <button type="button" class="chip-btn" data-tech="TECH_BUY">سیگنال خرید تکنیکال</button>
+          <button type="button" class="chip-btn" data-tech="CANDLE_REV">کندل بازگشتی و واگرایی</button>
+          <button type="button" class="chip-btn" data-tech="GOLDEN_RR">ریسک‌به‌ریوارد بالای ۱.۷۵</button>
+          <button type="button" class="chip-btn" data-tech="MACD_BULL">مکدی صعودی / کراس</button>
+          <button type="button" class="chip-btn" data-tech="ICHI_BULL">بالای ابر ایچیموکو</button>
+          <button type="button" class="chip-btn" data-tech="RSI_LOW">RSI کم‌ریسک (زیر ۴۵)</button>
+          <button type="button" class="chip-btn" data-tech="MA_BULL">بالای مووینگ ۹، ۵۰ و ۲۰۰</button>
+        </div>
+        <div id="tech-summary" class="muted" style="margin-bottom:10px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>نماد / گروه</th>
+                <th>آخرین</th>
+                <th>ایچیموکو (۹/۲۶/۵۲)</th>
+                <th>مکدی (MACD)</th>
+                <th>RSI (14)</th>
+                <th>مووینگ ۹ / ۵۰ / ۲۰۰</th>
+                <th>کندل · واگرایی · پیوت</th>
+                <th>جمع‌بندی و R:R</th>
+              </tr>
+            </thead>
+            <tbody id="tech-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 6: Symbol Detail -->
     <section id="tab-symbol" class="hidden">
       <div class="card">
         <form id="sym-search-form" class="row" style="margin-bottom:12px;">
@@ -269,11 +361,15 @@
       licenseInfo: null,
       publishedAt: null,
       activeTab: 'signals',
+      buyFilter: 'ALL',
+      buySniperOnly: true,
       buyReadyOnly: true,
       mixReadyOnly: true,
       mixMin: 5,
       preset: 'MIX',
       screenerQuery: '',
+      techFilter: 'ALL_TECH',
+      techQuery: '',
       selectedSymbolTicker: '',
       holdings: ['عیار', 'اهرم'],
       pollTimer: null
@@ -419,11 +515,111 @@
     }
 
     function isRowReady(r) {
-      if (!r || r.isLossMaking) return false;
-      if (r.queueStatus === 'BUY_QUEUE' || r.queueStatus === 'SELL_QUEUE') return false;
+      if (!r || r.isFixedIncome || r.isLossMaking) return false;
+      if (r.queueStatus === 'BUY_QUEUE' || (r.queueStatus === 'SELL_QUEUE' && r.queueAuth !== 'FEAR_ORDER_ABSORB')) return false;
       if (Number(r.buyerPower || 0) < 1.15 || Number(r.netRealMoneyTomanB || 0) <= 0) return false;
       if (r.isEtf) return r.navBubblePct == null || Number(r.navBubblePct) <= 0.5;
       return Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe);
+    }
+
+    function isRowExtendedSub(r) {
+      return Boolean(r && r.tech && r.tech.isOverextended);
+    }
+
+    function isRowPreMoveSub(r) {
+      return Boolean(r && r.tech && r.tech.isPreMoveSetup && !r.tech.isOverextended);
+    }
+
+    function isRowSniper(r) {
+      if (!r || r.isFixedIncome || r.isLossMaking) return false;
+      if (isRowExtendedSub(r)) return false;
+      if (r.queueStatus !== 'NONE' && r.queueAuth !== 'FEAR_ORDER_ABSORB') return false;
+      const lp = Number(r.lastPct || 0);
+      if (lp < -4.8 || lp > 2.35) return false;
+      if (r.tech && Number(r.tech.rsi14 || 50) >= 64) return false;
+      if (r.codeToCodeType === 'LEGAL_DUMP_RISK') return false;
+      return Number(r.buyerPower || 0) >= 1.15 && Number(r.netRealMoneyTomanB || 0) > 0;
+    }
+
+    function compareSniperRows(a, b) {
+      const fiA = a && a.isFixedIncome ? 1 : 0;
+      const fiB = b && b.isFixedIncome ? 1 : 0;
+      if (fiA !== fiB) return fiA - fiB;
+      const exA = isRowExtendedSub(a) ? 1 : 0;
+      const exB = isRowExtendedSub(b) ? 1 : 0;
+      if (exA !== exB) return exA - exB;
+      const gA = a && a.tradePlan && a.tradePlan.isGoldenLaghmeh ? 1 : 0;
+      const gB = b && b.tradePlan && b.tradePlan.isGoldenLaghmeh ? 1 : 0;
+      if (gB !== gA) return gB - gA;
+      const pmA = isRowPreMoveSub(a) ? 1 : 0;
+      const pmB = isRowPreMoveSub(b) ? 1 : 0;
+      if (pmB !== pmA) return pmB - pmA;
+      const sA = Number(a && a.sniperScore !== undefined ? a.sniperScore : -999);
+      const sB = Number(b && b.sniperScore !== undefined ? b.sniperScore : -999);
+      if (sB !== sA && (sA > -999 || sB > -999)) return sB - sA;
+      return (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0));
+    }
+
+    function renderSubBookBarHtml(r) {
+      const d5 = Number(r && r.demand5TomanB || 0);
+      const s5 = Number(r && r.supply5TomanB || 0);
+      if (d5 + s5 <= 0) return '';
+      const buyPct = Math.max(8, Math.min(92, Math.round((d5 / (d5 + s5)) * 100)));
+      const ratio = Number(r.bookRatio5 || 1).toFixed(2);
+      const authTag = r.queueAuthFa ? (' · <strong class="' + (r.queueAuth === 'FAKE_OR_DUMP_RISK' ? 'neg' : 'pos') + '">' + esc(r.queueAuthFa) + '</strong>') : '';
+      return '<div class="book5-wrap">'
+        + '<span class="muted mono">اردربوک ۵س: <strong class="' + (Number(ratio) >= 1.25 ? 'pos' : Number(ratio) < 0.85 ? 'neg' : '') + '">' + ratio + 'x</strong> (' + d5 + '/' + s5 + ' م‌ت)</span>'
+        + '<div class="book5-bar"><div class="book5-buy" style="width:' + buyPct + '%"></div><div class="book5-sell" style="width:' + (100 - buyPct) + '%"></div></div>'
+        + authTag
+        + '</div>';
+    }
+
+    function renderSubTradePlanHtml(r) {
+      const tp = r && r.tradePlan;
+      if (!tp) return '';
+      const ck = tp.checklist || {};
+      const boxCls = tp.isGoldenLaghmeh ? 'laghmeh-box golden' : 'laghmeh-box';
+      const rrCls = tp.rrRatio >= 1.75 ? 'pos' : tp.rrRatio < 1.3 ? 'neg' : '';
+      const ticks = [
+        { k: 'tabloBook', l: 'تابلو و ۵ سطر' },
+        { k: 'volBase', l: 'حجم و مبنا' },
+        { k: 'flowCode', l: 'پول و کدبه‌کد' },
+        { k: 'techCandle', l: 'تکنیکال/کندل' },
+        { k: 'rrOk', l: 'R:R ≥ ۱.۷۵' }
+      ];
+      return '<div class="' + boxCls + '">'
+        + '<div class="plan-grid">'
+        + '<div class="plan-cell"><span class="lbl">محدوده ورود</span><strong class="mono pos">' + fmtNum(tp.entryMin) + ' - ' + fmtNum(tp.entryMax) + '</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">حد ضرر (SL)</span><strong class="mono neg">' + fmtNum(tp.stopLoss) + ' (' + tp.stopLossPct + '%)</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">هدف ۱</span><strong class="mono pos">' + fmtNum(tp.target1) + ' (+' + tp.target1Pct + '%)</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">هدف ۲ / R:R</span><strong class="mono">' + fmtNum(tp.target2) + ' · <span class="' + rrCls + '">۱:' + tp.rrRatio + '</span></strong></div>'
+        + '</div>'
+        + '<div class="check-row">'
+        + '<span class="badge ' + (tp.isGoldenLaghmeh ? 'b-buy' : 'b-hold') + '">' + tp.checksPassed + '/۵ تیک' + (tp.isGoldenLaghmeh ? ' ★ لقمه آماده' : '') + '</span>'
+        + ticks.map(t => '<span class="chk-pill ' + (ck[t.k] ? 'ok' : '') + '">' + (ck[t.k] ? '✓ ' : '· ') + t.l + '</span>').join('')
+        + '</div>'
+        + '</div>';
+    }
+
+    function renderSubBadgesHtml(r) {
+      const tags = [];
+      if (r.tradePlan && r.tradePlan.isGoldenLaghmeh) tags.push('<span class="badge b-buy">★ لقمه آماده طلایی</span>');
+      if (r.tech && r.tech.isPreMoveSetup) tags.push('<span class="badge b-buy">شکار قبل حرکت</span>');
+      if (r.tech && r.tech.isSqueezeReady && !r.tech.isOverextended) tags.push('<span class="badge b-hold">فشردگی فنر قیمت</span>');
+      if (r.tech && r.tech.isOverextended) tags.push('<span class="badge b-sell">' + esc(r.tech.overextendReasonFa || 'اشباع / سقف') + '</span>');
+      if (r.codeToCodeType === 'BULL_CODETOCODE') tags.push('<span class="badge b-c2c">کد به کد حقوقی←حقیقی</span>');
+      else if (r.codeToCodeType === 'LEGAL_SUPPORT') tags.push('<span class="badge b-c2c">حمایت حقوقی</span>');
+      else if (r.codeToCodeType === 'LEGAL_DUMP_RISK') tags.push('<span class="badge b-sell">تخلیه حقوقی</span>');
+      if (r.sweepFromRed) tags.push('<span class="badge b-buy">جمع‌آوری از منفی</span>');
+      if (r.closingTickBull) tags.push('<span class="badge b-warn">تیک صعودی پایان</span>');
+      if (r.isSectorLaggard) tags.push('<span class="badge b-laggard">جامانده صنعت</span>');
+      if (r.isLowFloatSurge) tags.push('<span class="badge b-c2c">شناور پایین + حجم</span>');
+      if (r.volumeToAvg30 >= 1.6) tags.push('<span class="badge b-buy">حجم ' + r.volumeToAvg30 + 'x ماه</span>');
+      if (r.flowHist && r.flowHist.net3dB > 0 && r.flowHist.posDays5 >= 3) tags.push('<span class="badge b-buy">پول ۳روزه +' + r.flowHist.net3dB + ' م‌ت</span>');
+      if (r.flowHist && r.flowHist.tabloDivBull) tags.push('<span class="badge b-buy">واگرایی تابلویی</span>');
+      if (r.tech && r.tech.candleLabelFa) tags.push('<span class="badge b-candle">' + esc(r.tech.candleLabelFa) + '</span>');
+      if (r.tech && r.tech.bullishDiv) tags.push('<span class="badge b-buy">' + esc(r.tech.divLabelFa || 'واگرایی مثبت') + '</span>');
+      return tags.join(' ');
     }
 
     function getAllRows() {
@@ -482,7 +678,7 @@
     function openSymbol(ticker) {
       state.selectedSymbolTicker = ticker;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'symbol'));
-      ['signals','sectors','metals','screener','symbol'].forEach(t => {
+      ['signals','sectors','metals','screener','technical','symbol'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== 'symbol');
       });
       renderSymbolDetail();
@@ -490,23 +686,39 @@
 
     function renderSignals() {
       const rows = getAllRows();
-      const buyBase = rows.filter(r => r.actionVerdict && (r.actionVerdict.buyAction === 'STRONG_BUY' || r.actionVerdict.buyAction === 'STEP_BUY'));
-      const filtered = state.buyReadyOnly ? buyBase.filter(isRowReady) : buyBase;
-      filtered.sort((a, b) => (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0)));
+      const buyBase = rows.filter(r => !r.isFixedIncome && !isRowExtendedSub(r) && r.actionVerdict && (r.actionVerdict.buyAction === 'STRONG_BUY' || r.actionVerdict.buyAction === 'STEP_BUY' || (r.tradePlan && r.tradePlan.isGoldenLaghmeh)));
+      let filtered = buyBase;
+      if (state.buyFilter === 'PREMOVE') filtered = filtered.filter(isRowPreMoveSub);
+      else if (state.buyFilter === 'GOLDEN') filtered = filtered.filter(r => r.tradePlan && r.tradePlan.isGoldenLaghmeh);
+      else if (state.buyFilter === 'STOCK') filtered = filtered.filter(r => !r.isEtf);
+      else if (state.buyFilter === 'ETF') filtered = filtered.filter(r => r.isEtf);
+      else if (state.buyFilter === 'LAGGARD') filtered = filtered.filter(r => r.isSectorLaggard);
+      else if (state.buyFilter === 'C2C') filtered = filtered.filter(r => r.codeToCodeType === 'BULL_CODETOCODE' || r.codeToCodeType === 'LEGAL_SUPPORT');
+
+      if (state.buyReadyOnly) filtered = filtered.filter(isRowReady);
+      if (state.buySniperOnly) filtered = filtered.filter(isRowSniper);
+      filtered.sort(compareSniperRows);
 
       const buyEl = document.getElementById('buy-list');
       if (!filtered.length) {
-        buyEl.innerHTML = '<div class="muted">در لحظه فعلی نمادی با شرایط کامل آماده خرید یافت نشد (می‌توانید تیک فیلتر بالا را بردارید).</div>';
+        buyEl.innerHTML = '<div class="muted">در لحظه فعلی شکار بدون صف قفل و خارج از محدوده اشباع/سقف با این فیلتر یافت نشد.</div>';
       } else {
         buyEl.innerHTML = filtered.slice(0, 35).map(r => {
-          const ready = isRowReady(r);
           const peText = r.isEtf && r.nav ? ('NAV ' + fmtNum(r.nav) + (r.navBubblePct != null ? ' (' + r.navBubblePct + '%)' : '')) : (r.pe ? ('P/E ' + r.pe + ' / ' + (r.sectorPe || '—')) : '');
+          const rsiText = r.tech ? (' · RSI ' + esc(r.tech.rsi14)) : '';
+          const baseText = r.baseVolFillPct !== undefined && !r.isEtf ? (' · مبنا ' + r.baseVolFillPct + '%') : '';
+          const snipPct = Math.max(8, Math.min(100, Number(r.sniperScore !== undefined ? r.sniperScore : r.trustScore || 0)));
+          const barColor = snipPct >= 75 ? 'var(--accent)' : snipPct >= 55 ? 'var(--info)' : 'var(--warn)';
           return '<div class="signal-item" data-sym="' + esc(r.ticker) + '">'
             + '<div class="row" style="justify-content:space-between;">'
-            + '<div class="row"><strong>' + esc(r.ticker) + '</strong> <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">' + (r.lastPct >= 0 ? '+' : '') + Number(r.lastPct || 0).toFixed(2) + '%</span> <span class="muted">' + esc(r.sectorName) + '</span></div>'
-            + '<div class="row">' + (ready ? '<span class="badge b-buy">★ آماده خرید</span>' : (r.queueStatus === 'BUY_QUEUE' ? '<span class="badge b-warn">صف خرید قفل</span>' : '')) + '<span class="badge b-buy">' + esc(r.actionVerdict.buyLabelFa) + '</span></div>'
+            + '<div class="row"><strong>' + esc(r.ticker) + '</strong> <span class="mono">' + fmtNum(r.priceLast) + '</span> <span class="mono ' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + (r.lastPct >= 0 ? '+' : '') + Number(r.lastPct || 0).toFixed(2) + '%)</span> <span class="muted">· ' + esc(r.sectorName) + '</span></div>'
+            + '<span class="badge b-buy">' + esc(r.actionVerdict.buyLabelFa) + '</span>'
             + '</div>'
-            + '<div class="muted" style="margin-top:4px;">قدرت ' + Number(r.buyerPower || 0).toFixed(2) + ' · پول ' + fmtMoney(r.netRealMoneyTomanB) + ' · اعتماد ' + Number(r.trustScore || 0) + (peText ? ' · ' + esc(peText) : '') + '</div>'
+            + '<div class="muted" style="margin-top:4px;">قدرت ' + Number(r.buyerPower || 0).toFixed(2) + ' · پول ' + fmtMoney(r.netRealMoneyTomanB) + (peText ? ' · ' + esc(peText) : '') + baseText + rsiText + '</div>'
+            + '<div class="row" style="margin-top:5px;gap:5px;">' + renderSubBadgesHtml(r) + '</div>'
+            + renderSubBookBarHtml(r)
+            + renderSubTradePlanHtml(r)
+            + '<div class="meter-wrap"><span class="muted mono" style="min-width:74px;">شکار ' + snipPct + '/100</span><div class="meter-track"><div class="meter-fill" style="width:' + snipPct + '%;background:' + barColor + ';"></div></div></div>'
             + '</div>';
         }).join('');
       }
@@ -561,7 +773,7 @@
         const leaders = (s.topSymbols || []).map(sym => {
           const style = sym.readyToBuy
             ? 'background:var(--accent-soft);color:var(--accent);border-color:var(--accent);'
-            : sym.isLossMaking
+            : (sym.isLossMaking || sym.isChartWarning)
             ? 'background:var(--danger-soft);color:var(--danger);border-color:var(--danger);'
             : sym.queueStatus === 'BUY_QUEUE'
             ? 'background:var(--warn-soft);color:var(--warn);border-color:var(--warn);'
@@ -616,45 +828,163 @@
       let rows = getAllRows().slice();
       const q = state.screenerQuery.trim();
       if (q) rows = rows.filter(r => (r.ticker && r.ticker.includes(q)) || (r.nameFa && r.nameFa.includes(q)) || (r.sectorName && r.sectorName.includes(q)));
+      const noExt = (r) => Boolean(q) || !isRowExtendedSub(r);
 
       if (state.preset === 'MIX') {
-        rows = rows.filter(r => Number(r.confluenceCount || 0) >= state.mixMin);
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.confluenceCount || 0) >= state.mixMin);
         if (state.mixReadyOnly) rows = rows.filter(isRowReady);
-        rows.sort((a, b) => (Number(b.confluenceCount || 0) - Number(a.confluenceCount || 0)) || (Number(b.trustScore || 0) - Number(a.trustScore || 0)));
+        rows.sort((a, b) => (Number(b.confluenceCount || 0) - Number(a.confluenceCount || 0)) || compareSniperRows(a, b));
+      } else if (state.preset === 'GOLDEN_SNIPER') {
+        rows = rows.filter(r => !r.isFixedIncome && !r.isLossMaking && noExt(r) && ((r.tradePlan && r.tradePlan.isGoldenLaghmeh) || (isRowSniper(r) && Number(r.sniperScore || 0) >= 65)));
+        rows.sort(compareSniperRows);
+      } else if (state.preset === 'SNIPER_HUNT') {
+        rows = rows.filter(isRowSniper);
+        rows.sort(compareSniperRows);
+      } else if (state.preset === 'CODE_TO_CODE') {
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && (r.codeToCodeType === 'BULL_CODETOCODE' || r.codeToCodeType === 'LEGAL_SUPPORT'));
+        rows.sort((a, b) => (a.codeToCodeType === 'BULL_CODETOCODE' ? 0 : 1) - (b.codeToCodeType === 'BULL_CODETOCODE' ? 0 : 1) || compareSniperRows(a, b));
+      } else if (state.preset === 'SUSPICIOUS_VOL') {
+        rows = rows.filter(r => !r.isFixedIncome && !r.isLossMaking && noExt(r) && Number(r.valueTomanBillion || 0) >= 1.5 && (Number(r.volumeToAvg30 || 0) >= 1.6 || Number(r.baseVolRatio || 0) >= 2.0 || r.isLowFloatSurge) && Number(r.netRealMoneyTomanB || 0) > 0);
+        rows.sort((a, b) => Number(b.volumeToAvg30 || 0) - Number(a.volumeToAvg30 || 0) || compareSniperRows(a, b));
+      } else if (state.preset === 'CLOSING_TICK') {
+        rows = rows.filter(r => !r.isFixedIncome && !r.isLossMaking && noExt(r) && (r.sweepFromRed || r.closingTickBull) && Number(r.buyerPower || 0) >= 1.15 && Number(r.netRealMoneyTomanB || 0) > 0);
+        rows.sort(compareSniperRows);
+      } else if (state.preset === 'SECTOR_LAGGARD') {
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && r.isSectorLaggard);
+        rows.sort(compareSniperRows);
+      } else if (state.preset === 'FEAR_ORDER') {
+        rows = rows.filter(r => !r.isFixedIncome && !r.isLossMaking && noExt(r) && (r.queueAuth === 'FEAR_ORDER_ABSORB' || (Number(r.bookRatio5 || 1) >= 1.55 && r.queueStatus === 'NONE' && Number(r.buyerPower || 0) >= 1.2 && Number(r.netRealMoneyTomanB || 0) > 0)));
+        rows.sort((a, b) => Number(b.bookRatio5 || 1) - Number(a.bookRatio5 || 1) || compareSniperRows(a, b));
       } else if (state.preset === 'UNDERVALUED_PE') {
-        rows = rows.filter(r => !r.isEtf && !r.isLossMaking && Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe));
+        rows = rows.filter(r => !r.isFixedIncome && !r.isEtf && !r.isLossMaking && noExt(r) && Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe));
         rows.sort((a, b) => Number(b.peDiscountPct || 0) - Number(a.peDiscountPct || 0));
       } else if (state.preset === 'SMART_MONEY') {
-        rows = rows.filter(r => Number(r.netRealMoneyTomanB || 0) > 0);
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.netRealMoneyTomanB || 0) > 0);
         rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
       } else if (state.preset === 'BUYER_POWER') {
-        rows = rows.filter(r => Number(r.buyerPower || 0) >= 1.2);
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.buyerPower || 0) >= 1.2);
         rows.sort((a, b) => Number(b.buyerPower || 0) - Number(a.buyerPower || 0));
       } else if (state.preset === 'ETF_GOLD_LEV') {
-        rows = rows.filter(r => r.isEtf);
+        rows = rows.filter(r => r.isEtf && !r.isFixedIncome && noExt(r));
         rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
       } else {
-        rows.sort((a, b) => (Number(b.trustScore || 0) - Number(a.trustScore || 0)) || (Number(b.buyerPower || 0) - Number(a.buyerPower || 0)));
+        rows.sort(compareSniperRows);
       }
 
-      document.getElementById('screener-count').textContent = rows.length + ' نماد منطبق یافته است (کلیک روی ردیف = تابلو جزئیات)';
+      document.getElementById('screener-count').textContent = rows.length + ' نماد منطبق یافته است (حذف خودکار اشباع/سقف و درآمد ثابت · کلیک = جزئیات)';
 
       document.getElementById('screener-tbody').innerHTML = rows.slice(0, 120).map(r => {
         const peCell = r.isLossMaking ? '<span class="badge b-sell">زیان‌ده</span>' : (r.pe ? (r.pe + ' / ' + (r.sectorPe || '—') + (r.peDiscountPct > 0 ? ' <span class="pos">(-' + r.peDiscountPct + '%)</span>' : '')) : '—');
         const navCell = r.nav ? (fmtNum(r.nav) + (r.navBubblePct != null ? ' (' + r.navBubblePct + '%)' : '')) : '—';
         const verdict = r.actionVerdict || {};
+        const bookCell = '<div class="mono ' + (Number(r.bookRatio5 || 1) >= 1.3 ? 'pos' : '') + '">۵س: ' + Number(r.bookRatio5 || 1).toFixed(2) + 'x</div><div class="muted mono">' + (r.volumeToAvg30 ? r.volumeToAvg30 + 'x ماه' : 'مبنا ' + (r.baseVolFillPct || 100) + '%') + '</div>';
+        const tp = r.tradePlan;
+        const planCell = (tp && tp.rrRatio ? '<div class="mono ' + (tp.rrRatio >= 1.75 ? 'pos' : '') + '">R:R ۱:' + tp.rrRatio + ' (' + tp.checksPassed + '/۵)</div>' : '')
+          + '<span class="badge ' + (verdict.buyAction && verdict.buyAction.includes('BUY') ? 'b-buy' : 'b-hold') + '">' + esc(verdict.buyLabelFa || '—') + '</span>';
         return '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
-          + '<td><strong>' + esc(r.ticker) + '</strong> ' + (state.preset === 'MIX' && r.confluenceCount ? '<span class="badge b-buy">' + r.confluenceCount + '/6</span>' : '') + (isRowReady(r) ? ' <span class="badge b-buy">★ آماده</span>' : (r.queueStatus === 'BUY_QUEUE' ? ' <span class="badge b-warn">صف خرید</span>' : '')) + '<div class="muted">' + esc(r.sectorName) + '</div></td>'
+          + '<td><strong>' + esc(r.ticker) + '</strong> ' + (state.preset === 'MIX' && r.confluenceCount ? '<span class="badge b-buy">' + r.confluenceCount + '/6</span> ' : '') + (r.queueStatus === 'BUY_QUEUE' ? '<span class="badge b-warn">صف خرید</span> ' : '') + renderSubBadgesHtml(r) + '<div class="muted">' + esc(r.sectorName) + '</div></td>'
           + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
           + '<td class="mono">' + peCell + '</td>'
           + '<td class="mono">' + navCell + '</td>'
-          + '<td class="mono ' + (r.buyerPower >= 1.15 ? 'pos' : 'neg') + '">' + Number(r.buyerPower || 0).toFixed(2) + '</td>'
-          + '<td class="mono ' + (r.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(r.netRealMoneyTomanB) + '</td>'
-          + '<td><span class="badge ' + (verdict.buyAction && verdict.buyAction.includes('BUY') ? 'b-buy' : 'b-hold') + '">' + esc(verdict.buyLabelFa || '—') + '</span> <span class="badge b-muted">' + esc(verdict.holderLabelFa || '—') + '</span></td>'
+          + '<td>' + bookCell + '</td>'
+          + '<td class="mono ' + (r.buyerPower >= 1.15 ? 'pos' : 'neg') + '"><strong>' + Number(r.buyerPower || 0).toFixed(2) + '</strong><div class="' + (r.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(r.netRealMoneyTomanB) + '</div></td>'
+          + '<td>' + planCell + '</td>'
           + '</tr>';
       }).join('');
 
       document.querySelectorAll('#screener-tbody .sym-row').forEach(tr => tr.addEventListener('click', () => openSymbol(tr.dataset.sym)));
+    }
+
+    function renderTechnicals() {
+      const all = getAllRows().filter(r => r && r.tech && typeof r.tech === 'object');
+      const sumEl = document.getElementById('tech-summary');
+      const countEl = document.getElementById('tech-count');
+      const tbody = document.getElementById('tech-tbody');
+      if (!all.length) {
+        countEl.textContent = 'در انتظار دریافت اولین بسته اندیکاتورهای تکنیکال روزانه';
+        sumEl.innerHTML = '<div class="card" style="background:var(--warn-soft);border-color:var(--warn);margin-bottom:0;">دیتای تکنیکال در حال دریافت تدریجی از اکستنشن شخصی است — با اکستنشن نسخه ۲.۹.۱ یک بار ارسال فوری بزنید تا ایچیموکو، مکدی، RSI، کندل‌شناسی و پیوت فعال شوند.</div>';
+        tbody.innerHTML = '';
+        return;
+      }
+
+      const buyCnt = all.filter(r => r.tech.techVerdict === 'STRONG_BUY' || r.tech.techVerdict === 'BULLISH').length;
+      const candleCnt = all.filter(r => (r.tech.candlePattern && r.tech.candlePattern !== 'NONE') || r.tech.bullishDiv).length;
+      const rrCnt = all.filter(r => r.tradePlan && Number(r.tradePlan.rrRatio || 0) >= 1.75).length;
+      const macdBullCnt = all.filter(r => r.tech.macdState === 'BULL_CROSS' || r.tech.macdState === 'BULL_POS').length;
+      const ichiBullCnt = all.filter(r => r.tech.ichiCloud === 'ABOVE').length;
+      const rsiLowCnt = all.filter(r => Number(r.tech.rsi14 || 50) <= 45).length;
+
+      sumEl.innerHTML = '<div class="row">'
+        + '<span class="badge b-muted">پایش روزانه: ' + all.length + ' نماد</span>'
+        + '<span class="badge b-buy">تکنیکال مثبت/خرید: ' + buyCnt + '</span>'
+        + '<span class="badge b-candle">کندل بازگشتی / واگرایی: ' + candleCnt + '</span>'
+        + '<span class="badge b-buy">R:R ≥ ۱.۷۵: ' + rrCnt + '</span>'
+        + '<span class="badge b-buy">مکدی صعودی: ' + macdBullCnt + '</span>'
+        + '<span class="badge b-hold">بالای ابر کومو: ' + ichiBullCnt + '</span>'
+        + '<span class="badge b-warn">RSI زیر ۴۵: ' + rsiLowCnt + '</span>'
+        + '</div>';
+
+      let rows = all.slice();
+      const q = (state.techQuery || '').trim();
+      if (q) rows = rows.filter(r => (r.ticker && r.ticker.includes(q)) || (r.nameFa && r.nameFa.includes(q)) || (r.sectorName && r.sectorName.includes(q)));
+
+      if (state.techFilter === 'TECH_BUY') {
+        rows = rows.filter(r => r.tech.techVerdict === 'STRONG_BUY' || r.tech.techVerdict === 'BULLISH');
+      } else if (state.techFilter === 'CANDLE_REV') {
+        rows = rows.filter(r => (r.tech.candlePattern && r.tech.candlePattern !== 'NONE') || r.tech.bullishDiv);
+      } else if (state.techFilter === 'GOLDEN_RR') {
+        rows = rows.filter(r => r.tradePlan && Number(r.tradePlan.rrRatio || 0) >= 1.75);
+      } else if (state.techFilter === 'MACD_BULL') {
+        rows = rows.filter(r => r.tech.macdState === 'BULL_CROSS' || r.tech.macdState === 'BULL_POS');
+      } else if (state.techFilter === 'ICHI_BULL') {
+        rows = rows.filter(r => r.tech.ichiCloud === 'ABOVE');
+      } else if (state.techFilter === 'RSI_LOW') {
+        rows = rows.filter(r => Number(r.tech.rsi14 || 50) <= 45);
+      } else if (state.techFilter === 'MA_BULL') {
+        rows = rows.filter(r => r.tech.aboveMa9 && r.tech.aboveMa50 && (r.tech.aboveMa200 === true || r.tech.aboveMa200 === null));
+      }
+
+      if (state.techFilter === 'RSI_LOW') {
+        rows.sort((a, b) => Number(a.tech.rsi14 || 50) - Number(b.tech.rsi14 || 50));
+      } else if (state.techFilter === 'GOLDEN_RR') {
+        rows.sort((a, b) => Number(b.tradePlan ? b.tradePlan.rrRatio : 0) - Number(a.tradePlan ? a.tradePlan.rrRatio : 0));
+      } else {
+        rows.sort((a, b) => (Number(b.tech.techScore || 0) - Number(a.tech.techScore || 0)) || (Number(b.trustScore || 0) - Number(a.trustScore || 0)));
+      }
+
+      countEl.textContent = rows.length + ' نماد منطبق با فیلتر تکنیکال (کلیک روی ردیف = جزئیات و پلن معامله)';
+
+      tbody.innerHTML = rows.slice(0, 120).map(r => {
+        const t = r.tech;
+        const ichiBadge = t.ichiCloud === 'ABOVE' ? 'b-buy' : t.ichiCloud === 'IN' ? 'b-hold' : 'b-sell';
+        const macdBadge = (t.macdState === 'BULL_CROSS' || t.macdState === 'BULL_POS') ? 'b-buy' : (t.macdState === 'BEAR_CROSS' ? 'b-sell' : 'b-muted');
+        const rsiVal = Number(t.rsi14 || 50);
+        const rsiBadge = rsiVal <= 35 ? 'b-buy' : rsiVal <= 45 ? 'b-hold' : rsiVal >= 72 ? 'b-sell' : 'b-muted';
+        const maTags = '<div class="row" style="gap:4px;">'
+          + '<span class="badge ' + (t.aboveMa9 ? 'b-buy' : 'b-muted') + '" title="MA 9: ' + (t.ma9 || '—') + '">۹ ' + (t.aboveMa9 ? '✓' : '×') + '</span>'
+          + '<span class="badge ' + (t.aboveMa50 ? 'b-buy' : 'b-muted') + '" title="MA 50: ' + (t.ma50 || '—') + '">۵۰ ' + (t.aboveMa50 ? '✓' : '×') + '</span>'
+          + '<span class="badge ' + (t.aboveMa200 === true ? 'b-buy' : t.aboveMa200 === false ? 'b-sell' : 'b-muted') + '" title="MA 200: ' + (t.ma200 || '—') + '">۲۰۰ ' + (t.aboveMa200 === true ? '✓' : t.aboveMa200 === false ? '×' : '—') + '</span>'
+          + '</div><div class="muted">' + esc(t.maLabelFa || '') + '</div>';
+        const vBadge = t.techVerdict === 'STRONG_BUY' ? 'b-buy' : t.techVerdict === 'BULLISH' ? 'b-hold' : t.techVerdict === 'BEARISH' ? 'b-sell' : 'b-muted';
+        const rsiW = Math.max(4, Math.min(100, Math.round(rsiVal)));
+        const rsiBarColor = rsiVal <= 45 ? 'var(--accent)' : rsiVal >= 70 ? 'var(--danger)' : 'var(--info)';
+        const candleCell = (t.candleLabelFa ? '<span class="badge b-candle">' + esc(t.candleLabelFa) + '</span> ' : '')
+          + (t.bullishDiv ? '<span class="badge b-buy">' + esc(t.divLabelFa || 'واگرایی مثبت') + '</span> ' : '')
+          + '<div class="muted mono" style="margin-top:3px;">S1 ' + fmtNum(t.pivotS1) + ' · R1 ' + fmtNum(t.pivotR1) + '</div>';
+        const rrText = r.tradePlan && r.tradePlan.rrRatio ? ('<div class="mono ' + (r.tradePlan.rrRatio >= 1.75 ? 'pos' : '') + '">R:R ۱:' + r.tradePlan.rrRatio + '</div>') : '';
+        return '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
+          + '<td><strong>' + esc(r.ticker) + '</strong><div class="muted">' + esc(r.sectorName) + '</div></td>'
+          + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
+          + '<td><span class="badge ' + ichiBadge + '">' + esc(t.ichiCloudFa || '—') + '</span><div class="muted">' + esc(t.ichiTkFa || '') + '</div></td>'
+          + '<td><span class="badge ' + macdBadge + '">' + esc(t.macdLabelFa || '—') + '</span><div class="muted mono" dir="ltr">Hist: ' + esc(t.macdHist) + '</div></td>'
+          + '<td><span class="badge ' + rsiBadge + '">' + esc(t.rsiLabelFa || rsiVal) + '</span><div class="rsi-track"><div class="rsi-fill" style="width:' + rsiW + '%;background:' + rsiBarColor + ';"></div></div></td>'
+          + '<td>' + maTags + '</td>'
+          + '<td>' + candleCell + '</td>'
+          + '<td><span class="badge ' + vBadge + '">' + esc(t.techVerdictFa || 'متعادل') + '</span>' + rrText + '<div class="muted mono">امتیاز ' + esc(t.techScore) + '/100</div></td>'
+          + '</tr>';
+      }).join('');
+
+      document.querySelectorAll('#tech-tbody .sym-row').forEach(tr => tr.addEventListener('click', () => openSymbol(tr.dataset.sym)));
     }
 
     function renderSymbolDetail() {
@@ -663,21 +993,66 @@
       const sym = rows.find(r => r.ticker === state.selectedSymbolTicker) || rows[0];
       if (!sym) { box.textContent = 'نمادی یافت نشد.'; return; }
       const v = sym.actionVerdict || {};
+      const t = sym.tech && typeof sym.tech === 'object' ? sym.tech : null;
+      const fh = sym.flowHist && typeof sym.flowHist === 'object' ? sym.flowHist : null;
+      const techCardHtml = t
+        ? '<div class="card" style="margin-top:12px;">'
+          + '<div class="row" style="justify-content:space-between;margin-bottom:10px;gap:6px;flex-wrap:wrap;">'
+          + '<strong>تحلیل تکنیکال روزانه (ایچیموکو · مکدی · RSI · MA 9/50/200 · کندل · پیوت)</strong>'
+          + '<div class="row">'
+          + (t.isPreMoveSetup ? '<span class="badge b-buy">شکار قبل حرکت (چارت مناسب)</span>' : '')
+          + (t.isOverextended ? '<span class="badge b-sell">هشدار چارت: ' + esc(t.overextendReasonFa) + '</span>' : '')
+          + (t.candleLabelFa ? '<span class="badge b-candle">' + esc(t.candleLabelFa) + '</span>' : '')
+          + (t.bullishDiv ? '<span class="badge b-buy">' + esc(t.divLabelFa || 'واگرایی مثبت') + '</span>' : '')
+          + '<span class="badge ' + (t.techVerdict === 'STRONG_BUY' ? 'b-buy' : t.techVerdict === 'BULLISH' ? 'b-hold' : (t.techVerdict === 'BEARISH' || t.techVerdict === 'OVEREXTENDED') ? 'b-sell' : 'b-muted') + '">' + esc(t.techVerdictFa || '') + ' (' + esc(t.techScore) + '/100)</span>'
+          + '</div>'
+          + '</div>'
+          + '<div class="grid-4">'
+          + '<div class="card" style="margin-bottom:0;"><div class="stat-label">ایچیموکو (۹/۲۶/۵۲)</div><div style="font-weight:800;margin-top:4px;">' + esc(t.ichiCloudFa || '—') + '</div><div class="muted">' + esc(t.ichiTkFa || '') + '</div></div>'
+          + '<div class="card" style="margin-bottom:0;"><div class="stat-label">مکدی MACD · بازده ۲۰د</div><div style="font-weight:800;margin-top:4px;">' + esc(t.macdLabelFa || '—') + '</div><div class="muted mono" dir="ltr">H ' + esc(t.macdHist) + (t.ret20dPct !== undefined ? ' · 20d ' + t.ret20dPct + '%' : '') + '</div></div>'
+          + '<div class="card" style="margin-bottom:0;"><div class="stat-label">RSI (14) و مووینگ ۹/۵۰/۲۰۰</div><div class="stat-val">' + esc(t.rsi14) + '</div><div class="muted mono">MA9: ' + (t.ma9 ? fmtNum(t.ma9) : '—') + ' · MA50: ' + (t.ma50 ? fmtNum(t.ma50) : '—') + (t.reg90Pos !== undefined ? ' · Reg: ' + t.reg90Pos : '') + '</div></div>'
+          + '<div class="card" style="margin-bottom:0;"><div class="stat-label">پیوت (S1 / P / R1 / R2)</div><div class="mono" style="font-weight:800;margin-top:4px;">' + fmtNum(t.pivotS1) + ' / ' + fmtNum(t.pivotP) + ' / ' + fmtNum(t.pivotR1) + ' / ' + fmtNum(t.pivotR2) + '</div><div class="muted">مقاومت پیش‌رو: ' + fmtNum(t.nearestRes) + ' (+' + esc(t.distToResPct) + '%) · ۵۲w: ' + esc(t.distFrom52wHighPct) + '%</div></div>'
+          + '</div>'
+          + '</div>'
+        : '<div class="card" style="margin-top:12px;"><div class="muted">اندیکاتورهای تکنیکال روزانه برای این نماد در سیکل بعدی دریافت می‌شوند.</div></div>';
+
+      const flowHtml = fh
+        ? '<div class="card" style="margin-top:10px;">'
+          + '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">'
+          + '<strong>برآیند چندروزه پول هوشمند و کدبه‌کد</strong>'
+          + '<div class="row">'
+          + '<span class="badge b-buy">پول ۳روزه: ' + fmtMoney(fh.net3dB) + '</span>'
+          + '<span class="badge b-hold">پول ۵روزه: ' + fmtMoney(fh.net5dB) + ' (' + fh.posDays5 + ' روز مثبت)</span>'
+          + '<span class="badge b-muted">قدرت ۳روزه: ' + esc(fh.pwr3d) + '</span>'
+          + (fh.tabloDivBull ? '<span class="badge b-buy">واگرایی مثبت تابلویی</span>' : '')
+          + '</div>'
+          + '</div>'
+          + '</div>'
+        : '';
+
       box.innerHTML =
         '<div class="row" style="justify-content:space-between;margin-bottom:10px;">'
-        + '<div><strong style="font-size:18px;">' + esc(sym.ticker) + '</strong> <span class="muted">(' + esc(sym.nameFa) + ' · ' + esc(sym.sectorName) + ')</span></div>'
+        + '<div class="row"><strong style="font-size:18px;">' + esc(sym.ticker) + '</strong> <span class="muted">(' + esc(sym.nameFa) + ' · ' + esc(sym.sectorName) + ')</span> ' + renderSubBadgesHtml(sym) + '</div>'
         + '<div class="row"><span class="badge b-buy">' + esc(v.buyLabelFa || 'رصد') + '</span><span class="badge b-hold">' + esc(v.holderLabelFa || 'نگهداری') + '</span></div>'
         + '</div>'
-        + '<div class="grid-4">'
+        + renderSubTradePlanHtml(sym)
+        + '<div class="grid-4" style="margin-top:10px;">'
         + '<div class="card"><div class="stat-label">آخرین قیمت</div><div class="stat-val">' + fmtNum(sym.priceLast) + '</div><div class="muted">' + Number(sym.lastPct || 0).toFixed(2) + '%</div></div>'
-        + '<div class="card"><div class="stat-label">قدرت خریدار / اعتماد</div><div class="stat-val pos">' + Number(sym.buyerPower || 0).toFixed(2) + '</div><div class="muted">امتیاز اعتماد: ' + Number(sym.trustScore || 0) + '</div></div>'
-        + '<div class="card"><div class="stat-label">خالص پول حقیقی</div><div class="stat-val ' + (sym.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sym.netRealMoneyTomanB) + '</div><div class="muted">سرانه خرید: ' + Number(sym.buyPerCapitaM || 0).toFixed(1) + ' م‌ت</div></div>'
+        + '<div class="card"><div class="stat-label">قدرت خریدار · شکار · اعتماد</div><div class="stat-val pos">' + Number(sym.buyerPower || 0).toFixed(2) + '</div><div class="muted">شکار ' + Number(sym.sniperScore || 0) + ' · اعتماد ' + Number(sym.trustScore || 0) + '</div></div>'
+        + '<div class="card"><div class="stat-label">خالص پول حقیقی / حجم</div><div class="stat-val ' + (sym.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sym.netRealMoneyTomanB) + '</div><div class="muted">مبنا ' + (sym.baseVolFillPct || 100) + '% · ماه ' + (sym.volumeToAvg30 || 0) + 'x · شناور ' + (sym.freeFloatPct ? sym.freeFloatPct + '%' : '—') + '</div></div>'
         + '<div class="card"><div class="stat-label">' + (sym.isEtf ? 'NAV / حباب' : 'P/E نماد / گروه') + '</div><div class="stat-val">' + (sym.isEtf ? (sym.nav ? fmtNum(sym.nav) : '—') : (sym.pe || '—')) + '</div><div class="muted">' + (sym.isEtf ? ('حباب: ' + (sym.navBubblePct != null ? sym.navBubblePct + '%' : '—')) : ('گروه: ' + (sym.sectorPe || '—'))) + '</div></div>'
+        + '</div>'
+        + '<div class="card">'
+        + '<div><strong>عمق ۵ سطر اردربوک و رفتار حقوقی/حقیقی:</strong></div>'
+        + renderSubBookBarHtml(sym)
+        + '<div class="muted" style="margin-top:6px;">حقوقی خرید: ' + Number(sym.legalBuyPct || 0) + '% · حقوقی فروش: ' + Number(sym.legalSellPct || 0) + '% · ' + esc(sym.codeToCodeLabelFa || sym.signalLabel || '') + '</div>'
         + '</div>'
         + '<div class="card" style="background:var(--accent-soft);">'
         + '<div><strong>جمع‌بندی:</strong> ' + esc(v.shortReasonFa || sym.signalLabel || '') + '</div>'
         + '<div class="muted" style="margin-top:4px;"><strong>شرط خروج / نگهداری:</strong> ' + esc(v.exitTriggerFa || '') + '</div>'
-        + '</div>';
+        + '</div>'
+        + flowHtml
+        + techCardHtml;
     }
 
     function renderAll() {
@@ -687,6 +1062,7 @@
       renderSectors();
       renderMetals();
       renderScreener();
+      renderTechnicals();
       renderSymbolDetail();
     }
 
@@ -838,10 +1214,23 @@
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-          ['signals','sectors','metals','screener','symbol'].forEach(t => {
+          ['signals','sectors','metals','screener','technical','symbol'].forEach(t => {
             document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
           });
         });
+      });
+
+      document.querySelectorAll('#buy-filter-chips .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.buyFilter = btn.dataset.buyf || 'ALL';
+          document.querySelectorAll('#buy-filter-chips .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderSignals();
+        });
+      });
+
+      document.getElementById('buy-sniper-chk').addEventListener('change', (e) => {
+        state.buySniperOnly = !!e.target.checked;
+        renderSignals();
       });
 
       document.getElementById('buy-ready-chk').addEventListener('change', (e) => {
@@ -884,6 +1273,19 @@
       document.getElementById('screener-search').addEventListener('input', (e) => {
         state.screenerQuery = e.target.value || '';
         renderScreener();
+      });
+
+      document.querySelectorAll('#tech-filter-chips .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.techFilter = btn.dataset.tech || 'ALL_TECH';
+          document.querySelectorAll('#tech-filter-chips .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderTechnicals();
+        });
+      });
+
+      document.getElementById('tech-search').addEventListener('input', (e) => {
+        state.techQuery = e.target.value || '';
+        renderTechnicals();
       });
 
       document.getElementById('sym-search-form').addEventListener('submit', (e) => {
