@@ -180,8 +180,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_URL = 'https://moummqpvoevyivhjaejz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_YVpjQWUhT3JTZOVnHrTvKg_XdPWw2jP';
 
     const adminState = {
       url: SUPABASE_URL,
@@ -221,8 +221,18 @@
       const trialActive = activeList.filter(l => l.plan_tier === 'TRIAL_AUTO' || l.is_trial).length;
       const inactiveCount = Math.max(0, list.length - activeList.length);
 
+      let mobileDevices = 0;
+      let desktopDevices = 0;
+      list.forEach(l => {
+        (Array.isArray(l.devices) ? l.devices : []).forEach(d => {
+          const lb = String((d && d.label) || '');
+          if (/موبایل|آیفون|آیپد|تبلت|اندروید|Android|iPhone|iPad|Mobile|Linux arm|Linux aarch/i.test(lb)) mobileDevices++;
+          else if (lb) desktopDevices++;
+        });
+      });
+
       document.getElementById('adm-kpis').innerHTML = [
-        { l: 'کل اشتراک‌های فعال', v: activeList.length, s: 'از مجموع ' + list.length + ' لایسنس صادرشده', c: 'var(--accent)' },
+        { l: 'کل اشتراک‌های فعال', v: activeList.length, s: 'از مجموع ' + list.length + ' لایسنس · دستگاه: ' + mobileDevices + ' موبایل / ' + desktopDevices + ' دسکتاپ', c: 'var(--accent)' },
         { l: 'اشتراک کامل ProMax', v: proMaxActive, s: 'دارای میز شکار و سوپرفیلتر میکس', c: 'var(--max)' },
         { l: 'اشتراک استاندارد Pro', v: proActive, s: 'تمام ابزارها بدون میز شکار و سوپرفیلتر', c: 'var(--pro)' },
         { l: 'تست ۷ روزه فعال', v: trialActive, s: '۲ روز ProMax + ۵ روز Pro', c: 'var(--warn)' }
@@ -271,6 +281,17 @@
         return true;
       });
 
+      function formatDevLabel(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return 'نامشخص';
+        if (/^Win32$/i.test(s)) return 'کامپیوتر ویندوز';
+        if (/^Linux arm|^Linux aarch/i.test(s)) return 'موبایل اندروید';
+        if (/^iPhone$/i.test(s)) return 'آیفون (iOS)';
+        if (/^iPad$/i.test(s)) return 'آیپد (iPadOS)';
+        if (/^MacIntel$/i.test(s)) return 'مک (macOS)';
+        return s;
+      }
+
       document.getElementById('lic-tbody').innerHTML = rows.length ? rows.map(l => {
         const exp = new Date(l.expires_at);
         const isExp = exp.getTime() <= Date.now();
@@ -282,11 +303,24 @@
         const toggleTierBtn = l.plan_tier === 'PROMAX'
           ? '<button type="button" class="btn act-btn" data-act="SET_TIER" data-tier="PRO" data-id="' + esc(l.id) + '">تبدیل به Pro</button>'
           : '<button type="button" class="btn btn-max act-btn" data-act="SET_TIER" data-tier="PROMAX" data-id="' + esc(l.id) + '">ارتقا ProMax</button>';
+        const devs = Array.isArray(l.devices) ? l.devices : [];
+        const devsHtml = devs.length
+          ? '<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;">' + devs.map(d => {
+              const lbl = formatDevLabel(d.label);
+              const isMob = /موبایل|آیفون|آیپد|تبلت|اندروید|Android|iPhone|iPad|Mobile/i.test(lbl);
+              const icon = isMob ? '📱' : '💻';
+              const lastStr = d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleString('fa-IR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+              return '<div style="font-size:11px;padding:2px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">'
+                + '<span>' + icon + ' ' + esc(lbl) + '</span>'
+                + (lastStr ? '<span class="muted">(' + esc(lastStr) + ')</span>' : '')
+                + '</div>';
+            }).join('') + '</div>'
+          : '<div class="muted" style="font-size:11px;">هنوز دستگاهی متصل نشده</div>';
         return '<tr>'
           + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
           + '<td><strong>' + esc(l.customer_name) + '</strong><div class="muted">' + esc(l.plan_name) + '</div></td>'
           + '<td>' + tierBadge + '</td>'
-          + '<td class="mono">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</td>'
+          + '<td><span class="mono" style="font-weight:700;">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</span>' + devsHtml + '</td>'
           + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
           + '<td>' + (l.is_active && !isExp ? '<span class="badge b-ok">فعال</span>' : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>') + '</td>'
           + '<td class="row">'

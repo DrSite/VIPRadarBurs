@@ -1,5 +1,5 @@
 -- ============================================================================
--- TSE Tablo Commercial Kit v2.10.2 (Safe Add-On for Existing Supabase)
+-- TSE Tablo Commercial Kit v2.10.4 (Safe Add-On for Existing Supabase)
 -- Supports: Pro & ProMax Tiers + Smart 7-Day Trial (2d ProMax + 5d Pro)
 -- Includes: Hardware Fingerprint + IP Anti-Abuse Lock + Device Binding
 -- Run this once in Supabase -> SQL Editor -> New Query -> Run.
@@ -443,7 +443,16 @@ BEGIN
         l.expires_at,
         l.notes,
         l.created_at,
-        (SELECT count(*) FROM public.tablo_license_devices d WHERE d.license_id = l.id) AS devices_used
+        (SELECT count(*) FROM public.tablo_license_devices d WHERE d.license_id = l.id) AS devices_used,
+        (
+          SELECT coalesce(jsonb_agg(jsonb_build_object(
+            'label', d.device_label,
+            'firstSeenAt', d.first_seen_at,
+            'lastSeenAt', d.last_seen_at
+          ) ORDER BY d.last_seen_at DESC), '[]'::jsonb)
+          FROM public.tablo_license_devices d
+          WHERE d.license_id = l.id
+        ) AS devices
       FROM public.tablo_licenses l
       ORDER BY l.created_at DESC
     ) t;

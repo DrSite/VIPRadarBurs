@@ -197,7 +197,7 @@
 
   <article class="sheet">
     <header class="hero">
-      <div class="hero-tag">مستند فنی راه‌اندازی · نسخه 2.10.2 (بدون متاتریدر ۵)</div>
+      <div class="hero-tag">مستند فنی راه‌اندازی · نسخه 2.10.4 (بدون متاتریدر ۵)</div>
       <h1>راهنمای گام‌به‌گام راه‌اندازی پرتال اشتراکی رادار هوشمند پول بورس (نسخه VIP)</h1>
       <p class="subtitle">
         ساخته شده با معماری ۳ لایه رایگان و ضد هک: اکستنشن شخصی شما ← دیتابیس قفل‌شده Supabase ← مخزن مستقل گیت‌هاب
@@ -226,23 +226,23 @@
       </div>
       <ol>
         <li>
-          بله! روی سیستم، دقیقاً کنار دو پوشه قبلی یک پوشه سوم با نام <code class="ltr">radar</code> بسازید (هیچ نیازی نیست داخل <code class="ltr">drsite.github.io</code> بگذارید):
+          بله! روی سیستم، دقیقاً کنار دو پوشه قبلی یک پوشه سوم با نام <code class="ltr">VIPRadarBurs</code> بسازید (هیچ نیازی نیست داخل <code class="ltr">drsite.github.io</code> بگذارید):
           <div class="tree-box">MyProjects/
 ├── drsite.github.io/   (سایت اصلی شما — دست‌نخورده)
 ├── ProStyler/          (پروژه دوم متوقف)
-└── radar/             (پوشه جدید و مستقل رادار اشتراکی)
+└── VIPRadarBurs/             (پوشه جدید و مستقل رادار اشتراکی)
     ├── index.html      (صفحه مشترکین)
     ├── admin.html      (پنل مدیریت لایسنس شما)
     └── .github/workflows/supabase-keepalive.yml</div>
         </li>
         <li>
-          در حساب گیت‌هاب خودتان یک Repository جدید بسازید (مثلاً با همان نام <code class="ltr">radar</code>) و فایل‌های استخراج‌شده داخل این پوشه سوم را به آن Push یا آپلود کنید.
+          در حساب گیت‌هاب خودتان یک Repository جدید بسازید (مثلاً با همان نام <code class="ltr">VIPRadarBurs</code>) و فایل‌های استخراج‌شده داخل این پوشه سوم را به آن Push یا آپلود کنید.
         </li>
         <li>
           در مخزن جدید گیت‌هاب به مسیر <code class="ltr">Settings → Pages</code> بروید، گزینه Source را روی <code class="ltr">Deploy from a branch</code> و شاخه را روی <code class="ltr">main</code> بگذارید و Save کنید.
         </li>
         <li>
-          آدرس نهایی سایت مشترکین شما به‌صورت خودکار این خواهد بود: <code class="ltr">https://drsite.github.io/radar/</code>
+          آدرس نهایی سایت مشترکین شما به‌صورت خودکار این خواهد بود: <code class="ltr">https://drsite.github.io/VIPRadarBurs/</code>
         </li>
       </ol>
     </section>
@@ -256,7 +256,7 @@
         <li>وارد پنل Supabase پروژه قبلی خودتان شوید و از منوی سمت چپ <code class="ltr">SQL Editor</code> را باز کنید.</li>
         <li>روی <code class="ltr">New query</code> کلیک کنید، کل متن فایل <code class="ltr">supabase-setup.sql</code> را داخل آن Paste کنید و دکمه <code class="ltr">Run</code> را بزنید.</li>
         <li>تمامی جدول‌های جدید با پیشوند <code class="ltr">tablo_</code> ساخته می‌شوند (<code class="ltr">tablo_licenses</code>, <code class="ltr">tablo_snapshots</code>, ...) و به جدول‌های قبلی پروژه شما هیچ آسیبی نمی‌رسد.</li>
-        <li>از بخش <code class="ltr">Project Settings → API</code> دو مقدار <code class="ltr">Project URL</code> (<code class="ltr">https://YOUR_PROJECT.supabase.co</code>) و <code class="ltr">anon public key</code> را یادداشت کنید.</li>
+        <li>از بخش <code class="ltr">Project Settings → API</code> دو مقدار <code class="ltr">Project URL</code> (<code class="ltr">https://moummqpvoevyivhjaejz.supabase.co</code>) و <code class="ltr">anon public key</code> را یادداشت کنید.</li>
       </ol>
       <div class="note">
         <strong>نکته امنیتی مهم:</strong> هرگز کلید <code class="ltr">service_role</code> را در فایل‌های سایت یا اکستنشن وارد نکنید؛ همیشه فقط از کلید عمومی <code class="ltr">anon</code> استفاده کنید.
@@ -269,7 +269,7 @@
         <div class="step-title">جلوگیری همیشگی از Pause شدن Supabase (فقط یک‌بار تنظیم شود)</div>
       </div>
       <ol>
-        <li>در مخزن گیت‌هاب جدید (<code class="ltr">radar</code>) به مسیر <code class="ltr">Settings → Secrets and variables → Actions</code> بروید.</li>
+        <li>در مخزن گیت‌هاب جدید (<code class="ltr">VIPRadarBurs</code>) به مسیر <code class="ltr">Settings → Secrets and variables → Actions</code> بروید.</li>
         <li>روی <code class="ltr">New repository secret</code> بزنید و این دو متغیر را دقیقاً با همین نام اضافه کنید:
           <ul>
             <li>نام اول: <code class="ltr">SUPABASE_URL</code> ← مقدار: آدرس پروژه سوپابیس</li>
@@ -286,7 +286,7 @@
         <div class="step-title">تنظیم رمز ادمین و ساخت اولین کد لایسنس برای مشتری</div>
       </div>
       <ol>
-        <li>آدرس پنل مدیریت خودتان را باز کنید: <code class="ltr">https://drsite.github.io/radar/admin.html</code></li>
+        <li>آدرس پنل مدیریت خودتان را باز کنید: <code class="ltr">https://drsite.github.io/VIPRadarBurs/admin.html</code></li>
         <li>در اولین ورود، فرم سبز <strong>«راه‌اندازی اولیه امنیت»</strong> نمایش داده می‌شود؛ یک رمز عبور برای ادمین و یک «کلید ارسال» (حداقل ۸ کاراکتر) انتخاب و ثبت کنید (این دو رمز به‌صورت رمزنگاری‌شده در Supabase ذخیره می‌شوند و فرم برای همیشه قفل می‌شود).</li>
         <li>سپس وارد پنل ساخت لایسنس شوید، نام مشتری، تعداد روز (مثلاً ۳۰) و سقف دستگاه (پیش‌فرض ۲ مرورگر) را بزنید و کد لایسنس را بسازید.</li>
       </ol>
@@ -301,13 +301,13 @@
         <li>اکستنشن شخصی نسخه جدید (<code class="ltr">v2.9.1</code>) را از بخش «اکستنشن کروم» دانلود و در مرورگر خود جایگزین (Reload) کنید.</li>
         <li>در اکستنشن شخصی خودتان، روی آخرین تب یعنی <strong>«پخش اشتراکی»</strong> کلیک کنید.</li>
         <li>آدرس Supabase، کلید عمومی <code class="ltr">anon</code> و کلید ارسال (<code class="ltr">Publisher Secret</code>) را وارد کرده، تیک <strong>«پخش زنده خودکار»</strong> را بزنید و دکمه ذخیره/ارسال فوری را کلیک کنید.</li>
-        <li>تمام! از این پس مشتریان با باز کردن <code class="ltr">https://drsite.github.io/radar/</code> و وارد کردن کد لایسنس، میز شکار لقمه آماده (ورود/حدضرر/تارگت/R:R)، اردربوک ۵ سطری، کدبه‌کد، حجم مشکوک، کندل‌شناسی و پیوت کلاسیک روزانه را — بدون دسترسی به فرمول‌ها و استراتژی خصوصی شما — روی موبایل و کامپیوتر می‌بینند.</li>
+        <li>تمام! از این پس مشتریان با باز کردن <code class="ltr">https://drsite.github.io/VIPRadarBurs/</code> و وارد کردن کد لایسنس، میز شکار لقمه آماده (ورود/حدضرر/تارگت/R:R)، اردربوک ۵ سطری، کدبه‌کد، حجم مشکوک، کندل‌شناسی و پیوت کلاسیک روزانه را — بدون دسترسی به فرمول‌ها و استراتژی خصوصی شما — روی موبایل و کامپیوتر می‌بینند.</li>
       </ol>
     </section>
 
     <footer class="footer-sign">
-      <span>پرتال مشترکین: <code class="ltr">https://drsite.github.io/radar/</code></span>
-      <span>نسخه بسته تجاری: 2.10.2</span>
+      <span>پرتال مشترکین: <code class="ltr">https://drsite.github.io/VIPRadarBurs/</code></span>
+      <span>نسخه بسته تجاری: 2.10.4</span>
     </footer>
   </article>
 </body>
