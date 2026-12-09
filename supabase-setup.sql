@@ -1,5 +1,5 @@
 -- ============================================================================
--- TSE Tablo Commercial Kit v2.10.1 (Safe Add-On for Existing Supabase)
+-- TSE Tablo Commercial Kit v2.10.2 (Safe Add-On for Existing Supabase)
 -- Supports: Pro & ProMax Tiers + Smart 7-Day Trial (2d ProMax + 5d Pro)
 -- Includes: Hardware Fingerprint + IP Anti-Abuse Lock + Device Binding
 -- Run this once in Supabase -> SQL Editor -> New Query -> Run.
@@ -354,13 +354,20 @@ BEGIN
   SELECT * INTO v_snap FROM public.tablo_snapshots WHERE id = 1;
   v_payload := coalesce(v_snap.payload, '{}'::jsonb);
 
-  -- Enforce Pro vs ProMax server-side: strip Super Filter Mix confluence flag for PRO tier
+  -- Enforce Pro vs ProMax server-side: strip Super Filter Mix & Sniper / Golden Laghmeh flags for PRO tier
   IF v_effective_tier <> 'PROMAX' AND (v_payload ? 'screenerItems') THEN
     v_payload := jsonb_set(
       v_payload,
       '{screenerItems}',
       coalesce((
-        SELECT jsonb_agg(item - 'confluenceCount')
+        SELECT jsonb_agg(
+          CASE
+            WHEN jsonb_typeof(item->'tradePlan') = 'object' THEN
+              jsonb_set(item - 'confluenceCount' - 'sniperScore', '{tradePlan,isGoldenLaghmeh}', 'false'::jsonb)
+            ELSE
+              item - 'confluenceCount' - 'sniperScore'
+          END
+        )
         FROM jsonb_array_elements(v_payload->'screenerItems') AS item
       ), '[]'::jsonb)
     );

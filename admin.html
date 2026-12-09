@@ -131,11 +131,11 @@
         <div class="row" style="margin-bottom:12px;">
           <button type="button" id="pick-pro" class="tier-pick sel-pro">
             <strong style="color:var(--pro);display:block;">اشتراک استاندارد Pro</strong>
-            <span class="muted">تمام ابزارها و سیگنال‌ها به جز سوپرفیلتر میکس</span>
+            <span class="muted">تمام ابزارها و سیگنال‌ها به جز میز شکار لقمه آماده و سوپرفیلتر میکس</span>
           </button>
           <button type="button" id="pick-promax" class="tier-pick">
             <strong style="color:var(--max);display:block;">اشتراک کامل ProMax</strong>
-            <span class="muted">تمام قابلیت‌ها + سوپر فیلتر میکس (چند شرط هم‌زمان)</span>
+            <span class="muted">تمام قابلیت‌ها + میز شکار لقمه آماده و سوپر فیلتر میکس</span>
           </button>
         </div>
         <form id="create-lic-form" class="row">
@@ -180,8 +180,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://moummqpvoevyivhjaejz.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_YVpjQWUhT3JTZOVnHrTvKg_XdPWw2jP';
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
 
     const adminState = {
       url: SUPABASE_URL,
@@ -223,8 +223,8 @@
 
       document.getElementById('adm-kpis').innerHTML = [
         { l: 'کل اشتراک‌های فعال', v: activeList.length, s: 'از مجموع ' + list.length + ' لایسنس صادرشده', c: 'var(--accent)' },
-        { l: 'اشتراک کامل ProMax', v: proMaxActive, s: 'دارای سوپرفیلتر میکس', c: 'var(--max)' },
-        { l: 'اشتراک استاندارد Pro', v: proActive, s: 'تمام ابزارها بدون سوپرفیلتر', c: 'var(--pro)' },
+        { l: 'اشتراک کامل ProMax', v: proMaxActive, s: 'دارای میز شکار و سوپرفیلتر میکس', c: 'var(--max)' },
+        { l: 'اشتراک استاندارد Pro', v: proActive, s: 'تمام ابزارها بدون میز شکار و سوپرفیلتر', c: 'var(--pro)' },
         { l: 'تست ۷ روزه فعال', v: trialActive, s: '۲ روز ProMax + ۵ روز Pro', c: 'var(--warn)' }
       ].map(k => '<div class="kpi"><div class="kpi-label">' + k.l + '</div><div class="kpi-val" style="color:' + k.c + ';">' + k.v + '</div><div class="kpi-sub">' + k.s + '</div></div>').join('');
 
