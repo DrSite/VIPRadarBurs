@@ -128,7 +128,7 @@
 
       <div id="login-err" class="neg" style="margin-top:10px;font-size:13px;"></div>
       <div class="muted" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-        برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید.
+        برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. ایدی تلگرام: VipRadarburs@
       </div>
     </div>
   </section>
@@ -344,11 +344,16 @@
         <div id="symbol-detail-box" class="muted">روی هر نمادی در تب‌های قبلی کلیک کنید یا اینجا جستجو کنید.</div>
       </div>
     </section>
+
+    <footer class="card muted" style="margin-top:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span>پشتیبانی و تمدید اشتراک: برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. ایدی تلگرام: VipRadarburs@</span>
+      <span style="font-size:11px;">پرتال مشترکین · بروزرسانی خودکار هر ۲۰ ثانیه</span>
+    </footer>
   </main>
 
   <script>
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_URL = 'https://moummqpvoevyivhjaejz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_YVpjQWUhT3JTZOVnHrTvKg_XdPWw2jP';
 
     const state = {
       url: SUPABASE_URL,
@@ -499,15 +504,14 @@
     }
 
     async function callRpc(fnName, body) {
-      const base = (state.url || '').replace(/\/+$/, '');
-      if (!base || !state.key) throw new Error('تنظیمات Supabase در صفحه تکمیل نشده است.');
+      const base = (state.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+      const key = String(state.key || '').trim();
+      if (!base || !key) throw new Error('تنظیمات Supabase در صفحه تکمیل نشده است.');
+      const hdrs = { 'apikey': key, 'Content-Type': 'application/json' };
+      if (key.startsWith('eyJ')) hdrs['Authorization'] = 'Bearer ' + key;
       const res = await fetch(base + '/rest/v1/rpc/' + fnName, {
         method: 'POST',
-        headers: {
-          'apikey': state.key,
-          'Authorization': 'Bearer ' + state.key,
-          'Content-Type': 'application/json'
-        },
+        headers: hdrs,
         body: JSON.stringify(body || {})
       });
       if (!res.ok) throw new Error('خطای ارتباط با سرور اشتراک (' + res.status + ')');

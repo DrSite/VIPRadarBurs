@@ -19,9 +19,13 @@ jobs:
             echo "Please add SUPABASE_URL and SUPABASE_ANON_KEY to GitHub Repo Secrets."
             exit 0
           fi
+          AUTH_ARGS=()
+          if [[ "$SUPABASE_ANON_KEY" == eyJ* ]]; then
+            AUTH_ARGS=(-H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          fi
           curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/tablo_keepalive" \
             -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "${AUTH_ARGS[@]}" \
             -H "Content-Type: application/json" \
             -d '{}'
           echo ""

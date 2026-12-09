@@ -180,8 +180,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_URL = 'https://moummqpvoevyivhjaejz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_YVpjQWUhT3JTZOVnHrTvKg_XdPWw2jP';
 
     const adminState = {
       url: SUPABASE_URL,
@@ -198,15 +198,14 @@
     }
 
     async function rpc(name, body) {
-      const base = (adminState.url || '').replace(/\/+$/, '');
-      if (!base || !adminState.key) throw new Error('آدرس و کلید Supabase را وارد کنید.');
+      const base = (adminState.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+      const key = String(adminState.key || '').trim();
+      if (!base || !key) throw new Error('آدرس و کلید Supabase را وارد کنید.');
+      const hdrs = { 'apikey': key, 'Content-Type': 'application/json' };
+      if (key.startsWith('eyJ')) hdrs['Authorization'] = 'Bearer ' + key;
       const r = await fetch(base + '/rest/v1/rpc/' + name, {
         method: 'POST',
-        headers: {
-          'apikey': adminState.key,
-          'Authorization': 'Bearer ' + adminState.key,
-          'Content-Type': 'application/json'
-        },
+        headers: hdrs,
         body: JSON.stringify(body || {})
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
