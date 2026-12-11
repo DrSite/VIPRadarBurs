@@ -109,6 +109,26 @@
       <form id="login-form">
         <label class="muted" style="font-weight:700;">کد لایسنس اشتراک (Pro یا ProMax):</label>
         <input id="license-input" class="input mono" dir="ltr" autocomplete="off" placeholder="مثال: MAX-A1B2-C3D4" style="margin:6px 0 10px 0;font-size:15px;" required />
+
+        <div style="margin:6px 0 12px 0;padding:10px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:12px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;line-height:1.6;">
+            <input id="terms-accept-chk" type="checkbox" style="margin-top:4px;flex-shrink:0;" />
+            <span>
+              <strong>قوانین و سلب مسئولیت کامل معاملاتی را مطالعه کردم و می‌پذیرم:</strong>
+              این سامانه صرفاً یک ابزار تحلیل آماری است، مشاوره سرمایه‌گذاری نیست و مسئولیت ۱۰۰٪ تمام خریدها، فروش‌ها و سود و زیان معاملات بر عهده شخص خودم است.
+            </span>
+          </label>
+          <details style="margin-top:6px;">
+            <summary class="muted" style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--accent);">مشاهده متن کامل قوانین و سلب مسئولیت</summary>
+            <div class="muted" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11.5px;line-height:1.7;">
+              ۱) نرم‌افزار حاضر صرفاً ابزار تحلیل عددی داده‌های عمومی بازار است و مصداق مشاوره خرید و فروش، سبدگردانی یا تضمین سود نیست.<br/>
+              ۲) تمامی محدوده‌های ورود، حد ضرر، تارگت‌ها و برچسب‌های رصد صرفاً محاسبه ریاضی هستند؛ تصمیم نهایی معامله و ریسک سود یا زیان به‌طور کامل با شخص کاربر بوده و مالک سامانه هیچ مسئولیت حقوقی، مدنی یا کیفری در قبال خسارات معاملاتی ندارد.<br/>
+              ۳) در صورت بروز نوسان شدید، صف قفل، توقف نماد، قطعی اینترنت یا تاخیر منبع داده بازار، سامانه تعهدی بابت عدم تحقق اهداف قیمتی ندارد.<br/>
+              ۴) با توجه به وجود دوره ۷ روز تست رایگان، پس از صدور و فعال‌سازی لایسنس امکان عودت وجه وجود ندارد و اشتراک‌گذاری کد لایسنس موجب ابطال فوری اشتراک بدون بازگشت وجه می‌شود.
+            </div>
+          </details>
+        </div>
+
         <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;padding:10px;">ورود با کد اشتراک</button>
       </form>
 
@@ -353,9 +373,14 @@
       </div>
     </section>
 
-    <footer class="card muted" style="margin-top:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <span>پشتیبانی و تمدید اشتراک: برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. آیدی تلگرام: VipRadarburs@</span>
-      <span style="font-size:11px;">پرتال مشترکین · بروزرسانی خودکار هر ۲۰ ثانیه</span>
+    <footer class="card muted" style="margin-top:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span>پشتیبانی و تمدید اشتراک: برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. آیدی تلگرام: VipRadarburs@</span>
+        <span style="font-size:11px;">پرتال مشترکین · بروزرسانی خودکار هر ۲۰ ثانیه</span>
+      </div>
+      <div style="font-size:11.5px;border-top:1px solid var(--border);padding-top:8px;line-height:1.65;">
+        <strong>سلب مسئولیت قانونی:</strong> تمامی اطلاعات، تحلیل‌ها، محدوده‌های ورود، حد ضرر و نسبت‌های ریسک به ریوارد صرفاً محاسبات آماری و کمکی هستند و به‌هیچ‌وجه مشاوره یا توصیه خرید و فروش محسوب نمی‌شوند. مسئولیت کامل تصمیمات معاملاتی و سود و زیان ناشی از آن ۱۰۰٪ بر عهده شخص کاربر است.
+      </div>
     </footer>
   </main>
 
@@ -668,10 +693,10 @@
       ];
       return '<div class="' + boxCls + '">'
         + '<div class="plan-grid">'
-        + '<div class="plan-cell"><span class="lbl">محدوده ورود</span><strong class="mono pos">' + fmtNum(tp.entryMin) + ' - ' + fmtNum(tp.entryMax) + '</strong></div>'
-        + '<div class="plan-cell"><span class="lbl">حد ضرر (SL)</span><strong class="mono neg">' + fmtNum(tp.stopLoss) + ' (' + tp.stopLossPct + '%)</strong></div>'
-        + '<div class="plan-cell"><span class="lbl">هدف ۱</span><strong class="mono pos">' + fmtNum(tp.target1) + ' (+' + tp.target1Pct + '%)</strong></div>'
-        + '<div class="plan-cell"><span class="lbl">هدف ۲ / R:R</span><strong class="mono">' + fmtNum(tp.target2) + ' · <span class="' + rrCls + '">۱:' + tp.rrRatio + '</span></strong></div>'
+        + '<div class="plan-cell"><span class="lbl">محدوده ورود</span><strong class="mono pos" dir="ltr" style="display:inline-block;">' + fmtNum(tp.entryMin) + ' - ' + fmtNum(tp.entryMax) + '</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">حد ضرر (SL)</span><strong class="mono neg" dir="ltr" style="display:inline-block;">' + fmtNum(tp.stopLoss) + ' (' + tp.stopLossPct + '%)</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">هدف ۱</span><strong class="mono pos" dir="ltr" style="display:inline-block;">' + fmtNum(tp.target1) + ' (+' + tp.target1Pct + '%)</strong></div>'
+        + '<div class="plan-cell"><span class="lbl">هدف ۲ / R:R</span><strong class="mono" dir="ltr" style="display:inline-block;">' + fmtNum(tp.target2) + ' · <span class="' + rrCls + '">1:' + tp.rrRatio + '</span></strong></div>'
         + '</div>'
         + '<div class="check-row">'
         + '<span class="badge ' + (tp.isGoldenLaghmeh ? 'b-buy' : 'b-hold') + '">' + tp.checksPassed + '/۵ تیک' + (tp.isGoldenLaghmeh ? ' ★ لقمه آماده' : '') + '</span>'
@@ -1245,9 +1270,22 @@
         syncThemeBtn();
       });
 
+      const termsChk = document.getElementById('terms-accept-chk');
+      try {
+        if (termsChk && localStorage.getItem('tablo_terms_accepted_v1') === '1') {
+          termsChk.checked = true;
+        }
+      } catch {}
+
       document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         document.getElementById('login-err').textContent = '';
+        if (termsChk && !termsChk.checked) {
+          document.getElementById('login-err').textContent = 'برای ورود، ابتدا تیک مطالعه و پذیرش قوانین و سلب مسئولیت معاملاتی را بزنید.';
+          termsChk.focus();
+          return;
+        }
+        try { localStorage.setItem('tablo_terms_accepted_v1', '1'); } catch {}
         state.licenseKey = document.getElementById('license-input').value.trim();
         const btn = document.getElementById('login-submit');
         btn.disabled = true;
@@ -1262,6 +1300,12 @@
 
       document.getElementById('claim-trial-btn').addEventListener('click', async () => {
         document.getElementById('login-err').textContent = '';
+        if (termsChk && !termsChk.checked) {
+          document.getElementById('login-err').textContent = 'برای شروع تست ۷ روزه رایگان، ابتدا تیک مطالعه و پذیرش قوانین و سلب مسئولیت معاملاتی را بزنید.';
+          termsChk.focus();
+          return;
+        }
+        try { localStorage.setItem('tablo_terms_accepted_v1', '1'); } catch {}
         const btn = document.getElementById('claim-trial-btn');
         btn.disabled = true;
         btn.textContent = 'در حال فعال‌سازی اشتراک ۷ روزه...';
