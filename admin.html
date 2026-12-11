@@ -138,12 +138,28 @@
             <span class="muted">تمام قابلیت‌ها + میز شکار لقمه آماده و سوپر فیلتر میکس</span>
           </button>
         </div>
-        <form id="create-lic-form" class="row">
-          <input id="c-name" class="input" style="max-width:190px;" placeholder="نام مشتری" required />
-          <input id="c-days" type="number" class="input mono" style="max-width:110px;" value="30" min="1" placeholder="روز اعتبار" />
-          <input id="c-dev" type="number" class="input mono" style="max-width:110px;" value="2" min="1" max="10" placeholder="سقف دستگاه" />
-          <input id="c-key" class="input mono" dir="ltr" style="max-width:190px;" placeholder="کد دلخواه (خالی=خودکار)" />
-          <button type="submit" id="c-submit-btn" class="btn btn-pro">+ ساخت لایسنس Pro</button>
+        <form id="create-lic-form" class="row" style="align-items:flex-end;">
+          <div style="min-width:155px;flex:1;">
+            <label class="muted" style="display:block;margin-bottom:4px;">نام مشتری</label>
+            <input id="c-name" class="input" placeholder="مثلاً علی رضایی" required />
+          </div>
+          <div style="min-width:170px;flex:1;">
+            <label class="muted" style="display:block;margin-bottom:4px;">آیدی تلگرام / شماره (یادداشت)</label>
+            <input id="c-notes" class="input" dir="ltr" placeholder="@username یا 0912..." />
+          </div>
+          <div style="width:110px;">
+            <label class="muted" style="display:block;margin-bottom:4px;">مدت (روز)</label>
+            <input id="c-days" type="number" class="input mono" value="30" min="1" />
+          </div>
+          <div style="width:140px;">
+            <label class="muted" style="display:block;margin-bottom:4px;">سقف دستگاه هم‌زمان</label>
+            <input id="c-dev" type="number" class="input mono" value="2" min="1" max="10" title="حداکثر تعداد دستگاه‌هایی که هم‌زمان می‌توانند با این کد وارد شوند" />
+          </div>
+          <div style="min-width:165px;flex:1;">
+            <label class="muted" style="display:block;margin-bottom:4px;">کد دلخواه (خالی = خودکار)</label>
+            <input id="c-key" class="input mono" dir="ltr" placeholder="خودکار سیستم" />
+          </div>
+          <button type="submit" id="c-submit-btn" class="btn btn-pro" style="height:38px;">+ ساخت لایسنس Pro</button>
         </form>
         <div id="create-result" style="margin-top:10px;"></div>
       </div>
@@ -157,7 +173,7 @@
             <button type="button" class="seg-btn" data-view="PRO">بخش Pro (استاندارد)</button>
             <button type="button" class="seg-btn" data-view="TRIAL">تست‌های ۷ روزه رایگان</button>
           </div>
-          <input id="adm-search" class="input" style="max-width:230px;" placeholder="جستجوی نام یا کد لایسنس..." />
+          <input id="adm-search" class="input" style="max-width:270px;" placeholder="جستجوی نام، آیدی تلگرام/شماره یا کد..." />
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -276,7 +292,9 @@
         if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
         if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
         if (q) {
-          return (l.customer_name || '').toLowerCase().includes(q) || (l.license_key || '').toLowerCase().includes(q);
+          return (l.customer_name || '').toLowerCase().includes(q)
+            || (l.license_key || '').toLowerCase().includes(q)
+            || (l.notes || '').toLowerCase().includes(q);
         }
         return true;
       });
@@ -300,9 +318,12 @@
           : (l.plan_tier === 'TRIAL_AUTO' || l.is_trial)
           ? '<span class="badge b-try">تست ۷ روزه</span>'
           : '<span class="badge b-pro">Pro</span>';
-        const toggleTierBtn = l.plan_tier === 'PROMAX'
-          ? '<button type="button" class="btn act-btn" data-act="SET_TIER" data-tier="PRO" data-id="' + esc(l.id) + '">تبدیل به Pro</button>'
-          : '<button type="button" class="btn btn-max act-btn" data-act="SET_TIER" data-tier="PROMAX" data-id="' + esc(l.id) + '">ارتقا ProMax</button>';
+        const isTrialTier = l.plan_tier === 'TRIAL_AUTO';
+        const tierSelect = '<select class="btn tier-select" data-id="' + esc(l.id) + '" style="padding:7px 10px;">'
+          + (isTrialTier ? '<option value="" selected disabled>انتخاب سطح اشتراک...</option>' : '')
+          + '<option value="PRO"' + (l.plan_tier === 'PRO' ? ' selected' : '') + '>سطح Pro (استاندارد)</option>'
+          + '<option value="PROMAX"' + (l.plan_tier === 'PROMAX' ? ' selected' : '') + '>سطح ProMax (کامل)</option>'
+          + '</select>';
         const devs = Array.isArray(l.devices) ? l.devices : [];
         const devsHtml = devs.length
           ? '<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;">' + devs.map(d => {
@@ -318,13 +339,13 @@
           : '<div class="muted" style="font-size:11px;">هنوز دستگاهی متصل نشده</div>';
         return '<tr>'
           + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
-          + '<td><strong>' + esc(l.customer_name) + '</strong><div class="muted">' + esc(l.plan_name) + '</div></td>'
+          + '<td><strong>' + esc(l.customer_name) + '</strong>' + (l.notes ? '<div class="muted" style="color:var(--pro);">' + esc(l.notes) + '</div>' : '') + '<div class="muted">' + esc(l.plan_name) + '</div></td>'
           + '<td>' + tierBadge + '</td>'
           + '<td><span class="mono" style="font-weight:700;">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</span>' + devsHtml + '</td>'
           + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
           + '<td>' + (l.is_active && !isExp ? '<span class="badge b-ok">فعال</span>' : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>') + '</td>'
           + '<td class="row">'
-          + toggleTierBtn
+          + tierSelect
           + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
           + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
           + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
@@ -332,6 +353,19 @@
           + '</td>'
           + '</tr>';
       }).join('') : '<tr><td colspan="7" class="muted">لایسنسی در این بخش یافت نشد.</td></tr>';
+
+      document.querySelectorAll('.tier-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          if (!sel.value) return;
+          sel.disabled = true;
+          await rpc('tablo_admin_action', {
+            p_admin_secret: adminState.secret,
+            p_action: 'SET_TIER',
+            p_params: { id: sel.dataset.id, planTier: sel.value }
+          });
+          await loadLicenses();
+        });
+      });
 
       document.querySelectorAll('.act-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -456,6 +490,7 @@
           p_action: 'CREATE_LICENSE',
           p_params: {
             customerName: document.getElementById('c-name').value.trim(),
+            notes: document.getElementById('c-notes').value.trim(),
             planTier: adminState.createTier,
             days: Number(document.getElementById('c-days').value || 30),
             maxDevices: Number(document.getElementById('c-dev').value || 2),
@@ -465,6 +500,7 @@
         if (res.ok) {
           document.getElementById('create-result').innerHTML = '<span class="pos">لایسنس ' + esc(res.planTier) + ' ساخته شد: <span class="mono" dir="ltr">' + esc(res.licenseKey) + '</span></span>';
           document.getElementById('c-name').value = '';
+          document.getElementById('c-notes').value = '';
           document.getElementById('c-key').value = '';
           await loadLicenses();
         }

@@ -714,6 +714,10 @@
       const expMs = lic.expiresAt ? new Date(lic.expiresAt).getTime() : now;
       const daysLeft = Math.max(0, Math.ceil((expMs - now) / (1000 * 60 * 60 * 24)));
 
+      const keyPill = state.licenseKey
+        ? '<span class="badge b-muted mono" dir="ltr" title="کد لایسنس شما برای تمدید یا ارتقا">' + esc(state.licenseKey) + '</span>'
+        : '';
+
       if (lic.isTrial && lic.planTier === 'TRIAL_AUTO') {
         const pmEnd = lic.trialProMaxEndsAt ? new Date(lic.trialProMaxEndsAt).getTime() : 0;
         if (state.effectiveTier === 'PROMAX' && pmEnd > now) {
@@ -721,23 +725,23 @@
           el.style.borderColor = '#10b981';
           el.style.background = 'var(--accent-soft)';
           el.innerHTML = '<div><strong>دوره تست ۷ روزه هوشمند · فاز ۱: دسترسی کامل ProMax</strong> <span class="muted">(میز شکار لقمه آماده + سوپرفیلتر · باقیمانده ProMax: ' + hrsLeft + ' ساعت · کل دوره: ' + daysLeft + ' روز)</span></div>'
-            + '<span class="badge b-buy">ProMax فعال</span>';
+            + '<div class="row">' + keyPill + '<span class="badge b-buy">ProMax فعال</span></div>';
         } else {
           el.style.borderColor = '#f59e0b';
           el.style.background = 'var(--warn-soft)';
           el.innerHTML = '<div><strong>دوره تست ۷ روزه · فاز ۲: سطح Pro</strong> <span class="muted">(مهلت ۲ روزه میز شکار و سوپرفیلتر ProMax تمام شد؛ ' + daysLeft + ' روز با سطح Pro ادامه دارد)</span></div>'
-            + '<span class="badge b-warn">Pro موقت · ارتقا به ProMax</span>';
+            + '<div class="row">' + keyPill + '<span class="badge b-warn">Pro موقت · ارتقا به ProMax</span></div>';
         }
       } else if (state.effectiveTier === 'PROMAX') {
         el.style.borderColor = '#10b981';
         el.style.background = 'var(--accent-soft)';
         el.innerHTML = '<div><strong>اشتراک کامل ProMax فعال است</strong> <span class="muted">(تمام قابلیت‌ها + میز شکار لقمه آماده و سوپرفیلتر میکس · باقیمانده: ' + daysLeft + ' روز)</span></div>'
-          + '<span class="badge b-buy">VIP ProMax</span>';
+          + '<div class="row">' + keyPill + '<span class="badge b-buy">VIP ProMax</span></div>';
       } else {
         el.style.borderColor = '#3b82f6';
         el.style.background = 'var(--info-soft)';
         el.innerHTML = '<div><strong>اشتراک استاندارد Pro فعال است</strong> <span class="muted">(همه ابزارها به جز میز شکار لقمه آماده و سوپرفیلتر میکس · باقیمانده: ' + daysLeft + ' روز)</span></div>'
-          + '<span class="badge b-hold">Pro استاندارد</span>';
+          + '<div class="row">' + keyPill + '<span class="badge b-hold">Pro استاندارد</span></div>';
       }
     }
 
@@ -1252,7 +1256,7 @@
         btn.disabled = false;
         btn.textContent = 'ورود با کد اشتراک';
         if (ok && !state.pollTimer) {
-          state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+          state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
         }
       });
 
@@ -1274,7 +1278,7 @@
             document.getElementById('license-input').value = res.licenseKey;
             const ok = await fetchAndUpdate(true);
             if (ok && !state.pollTimer) {
-              state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+              state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
             }
           }
         } catch (err) {
@@ -1291,7 +1295,7 @@
         document.getElementById('license-input').value = savedKey;
         const ok = await fetchAndUpdate(false);
         if (ok && !state.pollTimer) {
-          state.pollTimer = setInterval(() => { fetchAndUpdate(false); }, 60000);
+          state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
         }
       }
 
