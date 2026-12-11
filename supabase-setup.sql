@@ -1,5 +1,5 @@
 -- ============================================================================
--- TSE Tablo Commercial Kit v2.10.4 (Safe Add-On for Existing Supabase)
+-- TSE Tablo Commercial Kit v2.10.7 (Safe Add-On for Existing Supabase)
 -- Supports: Pro & ProMax Tiers + Smart 7-Day Trial (2d ProMax + 5d Pro)
 -- Includes: Hardware Fingerprint + IP Anti-Abuse Lock + Device Binding
 -- Run this once in Supabase -> SQL Editor -> New Query -> Run.

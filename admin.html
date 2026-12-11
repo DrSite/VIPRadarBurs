@@ -147,9 +147,15 @@
             <label class="muted" style="display:block;margin-bottom:4px;">آیدی تلگرام / شماره (یادداشت)</label>
             <input id="c-notes" class="input" dir="ltr" placeholder="@username یا 0912..." />
           </div>
-          <div style="width:110px;">
+          <div style="width:195px;">
             <label class="muted" style="display:block;margin-bottom:4px;">مدت (روز)</label>
-            <input id="c-days" type="number" class="input mono" value="30" min="1" />
+            <div class="row" style="gap:4px;flex-wrap:nowrap;">
+              <input id="c-days" type="number" class="input mono" style="width:68px;" value="30" min="1" />
+              <button type="button" class="btn dur-pick" data-days="30" style="padding:7px 7px;font-size:11px;">۱م</button>
+              <button type="button" class="btn dur-pick" data-days="90" style="padding:7px 7px;font-size:11px;">۳م</button>
+              <button type="button" class="btn dur-pick" data-days="180" style="padding:7px 7px;font-size:11px;">۶م</button>
+              <button type="button" class="btn dur-pick" data-days="365" style="padding:7px 7px;font-size:11px;">۱س</button>
+            </div>
           </div>
           <div style="width:140px;">
             <label class="muted" style="display:block;margin-bottom:4px;">سقف دستگاه هم‌زمان</label>
@@ -346,7 +352,8 @@
           + '<td>' + (l.is_active && !isExp ? '<span class="badge b-ok">فعال</span>' : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>') + '</td>'
           + '<td class="row">'
           + tierSelect
-          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
+          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="30" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
+          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="90" data-id="' + esc(l.id) + '">+۹۰ روز</button>'
           + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
           + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
           + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>'
@@ -372,7 +379,7 @@
           await rpc('tablo_admin_action', {
             p_admin_secret: adminState.secret,
             p_action: btn.dataset.act,
-            p_params: { id: btn.dataset.id, days: 30, planTier: btn.dataset.tier || 'PROMAX' }
+            p_params: { id: btn.dataset.id, days: Number(btn.dataset.days || 30), planTier: btn.dataset.tier || 'PROMAX' }
           });
           await loadLicenses();
         });
@@ -481,6 +488,12 @@
       document.getElementById('adm-search').addEventListener('input', (e) => {
         adminState.searchQuery = e.target.value || '';
         renderLicensesTable();
+      });
+
+      document.querySelectorAll('.dur-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('c-days').value = b.dataset.days || '30';
+        });
       });
 
       document.getElementById('create-lic-form').addEventListener('submit', async (e) => {
