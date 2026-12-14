@@ -1235,6 +1235,27 @@
       renderSymbolDetail();
     }
 
+    function getSmartPollIntervalMs() {
+      const tehranMs = Date.now() + (3.5 * 3600000);
+      const d = new Date(tehranMs);
+      const day = d.getUTCDay();
+      const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+      const isMarketDay = (day === 6 || (day >= 0 && day <= 3));
+      const isMarketWindow = mins >= (8 * 60 + 45) && mins <= (18 * 60 + 20);
+      return (isMarketDay && isMarketWindow) ? 60000 : 300000;
+    }
+
+    function startSmartPolling() {
+      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+      if (!state.licenseKey) return;
+      state.pollTimer = setTimeout(async () => {
+        if (!document.hidden && state.licenseKey) {
+          await fetchAndUpdate(false);
+        }
+        startSmartPolling();
+      }, getSmartPollIntervalMs());
+    }
+
     async function fetchAndUpdate(showErrors) {
       if (!state.licenseKey) return false;
       try {
@@ -1242,7 +1263,9 @@
           p_license_key: state.licenseKey,
           p_device_id: state.deviceId,
           p_device_label: getDeviceLabel(),
-          p_hardware_hash: state.hardwareHash
+          p_hardware_hash: state.hardwareHash,
+          p_known_published_at: state.snapshot ? state.publishedAt : null,
+          p_known_tier: state.snapshot ? state.effectiveTier : null
         });
         if (!res.ok) {
           if (showErrors) document.getElementById('login-err').textContent = res.error || 'خطا در تایید لایسنس';
@@ -1251,7 +1274,10 @@
           }
           return false;
         }
-        state.snapshot = res.snapshot || {};
+        const hadSnapshot = !!state.snapshot;
+        if (!res.unchanged || !hadSnapshot) {
+          state.snapshot = res.snapshot || {};
+        }
         state.licenseInfo = res.license;
         state.effectiveTier = (res.license && res.license.effectiveTier) ? res.license.effectiveTier : 'PRO';
         state.publishedAt = res.publishedAt;
@@ -1275,7 +1301,11 @@
         document.getElementById('lic-badge').textContent =
           state.effectiveTier + ' · انقضا ' + expFa + ' · دستگاه ' + res.license.devicesUsed + '/' + res.license.maxDevices;
 
-        renderAll();
+        if (!res.unchanged || !hadSnapshot) {
+          renderAll();
+        } else {
+          renderTierBanner();
+        }
         return true;
       } catch (err) {
         if (showErrors) document.getElementById('login-err').textContent = err.message || 'خطا در ارتباط';
@@ -1286,7 +1316,9 @@
     function logout(reason) {
       state.licenseKey = '';
       state.snapshot = null;
-      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      state.publishedAt = null;
+      state.effectiveTier = 'PRO';
+      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
       try { localStorage.removeItem('tablo_saved_license'); } catch {}
       document.getElementById('auth-gate').classList.remove('hidden');
       document.getElementById('app-main').classList.add('hidden');
@@ -1342,7 +1374,7 @@
         btn.disabled = false;
         btn.textContent = 'ورود با کد اشتراک';
         if (ok && !state.pollTimer) {
-          state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
+          startSmartPolling();
         }
       });
 
@@ -1370,7 +1402,7 @@
             document.getElementById('license-input').value = res.licenseKey;
             const ok = await fetchAndUpdate(true);
             if (ok && !state.pollTimer) {
-              state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
+              startSmartPolling();
             }
           }
         } catch (err) {
@@ -1387,7 +1419,7 @@
         document.getElementById('license-input').value = savedKey;
         const ok = await fetchAndUpdate(false);
         if (ok && !state.pollTimer) {
-          state.pollTimer = setInterval(() => { if (!document.hidden) fetchAndUpdate(false); }, 60000);
+          startSmartPolling();
         }
       }
 
