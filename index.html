@@ -272,9 +272,12 @@
           <button type="button" class="chip-btn" data-preset="CLOSING_TICK">جمع‌آوری و تیک آخر بازار</button>
           <button type="button" class="chip-btn" data-preset="SECTOR_LAGGARD">جامانده صنعت پیشرو</button>
           <button type="button" class="chip-btn" data-preset="FEAR_ORDER">اردر ترس / اردربوک قوی</button>
+          <button type="button" class="chip-btn" data-preset="POTENTIAL_GROWTH">سهام مستعد رشد</button>
           <button type="button" class="chip-btn" data-preset="UNDERVALUED_PE">P/E کمتر از گروه</button>
+          <button type="button" class="chip-btn" data-preset="EARLY_FOOTPRINT">ردپای اولیه ورود</button>
           <button type="button" class="chip-btn" data-preset="SMART_MONEY">ورود پول هوشمند</button>
           <button type="button" class="chip-btn" data-preset="BUYER_POWER">قدرت خریدار بالا</button>
+          <button type="button" class="chip-btn" data-preset="BUY_QUEUE">صف خرید</button>
           <button type="button" class="chip-btn" data-preset="ETF_GOLD_LEV">صندوق طلا و اهرمی</button>
           <button type="button" class="chip-btn" data-preset="ETF_NEG_BUBBLE">حباب منفی صندوق‌ها</button>
           <button type="button" class="chip-btn" data-preset="ALL">کل بازار فعال</button>
@@ -976,15 +979,24 @@
       } else if (state.preset === 'FEAR_ORDER') {
         rows = rows.filter(r => !r.isFixedIncome && !r.isLossMaking && noExt(r) && (r.queueAuth === 'FEAR_ORDER_ABSORB' || (Number(r.bookRatio5 || 1) >= 1.55 && r.queueStatus === 'NONE' && Number(r.buyerPower || 0) >= 1.2 && Number(r.netRealMoneyTomanB || 0) > 0)));
         rows.sort((a, b) => Number(b.bookRatio5 || 1) - Number(a.bookRatio5 || 1) || compareSniperRows(a, b));
+      } else if (state.preset === 'POTENTIAL_GROWTH') {
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.valueTomanBillion || 0) >= 2 && Number(r.buyerPower || 0) >= 1.2 && Number(r.netRealMoneyTomanB || 0) > 0 && Number(r.buyPerCapitaM || 0) >= 20 && r.queueStatus !== 'SELL_QUEUE' && Number(r.lastToCloseSpreadPct || 0) >= -0.3);
+        rows.sort(compareSniperRows);
       } else if (state.preset === 'UNDERVALUED_PE') {
-        rows = rows.filter(r => !r.isFixedIncome && !r.isEtf && !r.isLossMaking && noExt(r) && Number(r.pe || 0) > 0 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe));
-        rows.sort((a, b) => Number(b.peDiscountPct || 0) - Number(a.peDiscountPct || 0));
+        rows = rows.filter(r => !r.isFixedIncome && !r.isEtf && !r.isLossMaking && noExt(r) && Number(r.valueTomanBillion || 0) >= 1 && Number(r.pe || 0) > 0 && Number(r.pe) <= 22 && Number(r.sectorPe || 0) > 0 && Number(r.pe) < Number(r.sectorPe));
+        rows.sort((a, b) => compareSniperRows(a, b) || (Number(b.peDiscountPct || 0) - Number(a.peDiscountPct || 0)));
+      } else if (state.preset === 'EARLY_FOOTPRINT') {
+        rows = rows.filter(r => !r.isFixedIncome && !r.isEtf && noExt(r) && Number(r.valueTomanBillion || 0) >= 1.5 && Number(r.buyerPower || 0) >= 1.25 && Number(r.netRealMoneyTomanB || 0) >= 0.5 && Number(r.lastPct || 0) <= 1.8 && Number(r.lastToCloseSpreadPct || 0) >= 0.1 && r.queueStatus === 'NONE');
+        rows.sort(compareSniperRows);
       } else if (state.preset === 'SMART_MONEY') {
         rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.netRealMoneyTomanB || 0) > 0);
         rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
       } else if (state.preset === 'BUYER_POWER') {
-        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.buyerPower || 0) >= 1.2);
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && Number(r.valueTomanBillion || 0) >= 2 && Number(r.buyerPower || 0) >= 1.2);
         rows.sort((a, b) => Number(b.buyerPower || 0) - Number(a.buyerPower || 0));
+      } else if (state.preset === 'BUY_QUEUE') {
+        rows = rows.filter(r => !r.isFixedIncome && noExt(r) && r.queueStatus === 'BUY_QUEUE');
+        rows.sort(compareSniperRows);
       } else if (state.preset === 'ETF_GOLD_LEV') {
         rows = rows.filter(r => r.isEtf && !r.isFixedIncome && noExt(r));
         rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
@@ -992,6 +1004,7 @@
         rows = rows.filter(r => r.isEtf && !r.isFixedIncome && r.navBubblePct != null && Number(r.navBubblePct) < 0);
         rows.sort((a, b) => Number(a.navBubblePct) - Number(b.navBubblePct));
       } else {
+        rows = rows.filter(r => !r.isFixedIncome);
         rows.sort(compareSniperRows);
       }
 
