@@ -62,6 +62,14 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
     th { font-size: 12px; color: var(--muted); }
+    tr.row-active td { background: rgba(16, 185, 129, 0.055); }
+    tr.row-active td:first-child { box-shadow: inset -4px 0 0 var(--accent); }
+    tr.row-expiring td { background: rgba(245, 158, 11, 0.075); }
+    tr.row-expiring td:first-child { box-shadow: inset -4px 0 0 var(--warn); }
+    tr.row-expired td { background: rgba(244, 63, 94, 0.09); }
+    tr.row-expired td:first-child { box-shadow: inset -4px 0 0 var(--danger); }
+    tr.row-blocked td { background: rgba(148, 163, 184, 0.08); }
+    tr.row-blocked td:first-child { box-shadow: inset -4px 0 0 var(--muted); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -178,6 +186,7 @@
             <button type="button" class="seg-btn" data-view="PROMAX">بخش ProMax (کامل)</button>
             <button type="button" class="seg-btn" data-view="PRO">بخش Pro (استاندارد)</button>
             <button type="button" class="seg-btn" data-view="TRIAL">تست‌های ۷ روزه رایگان</button>
+            <button type="button" class="seg-btn" id="tab-expired-btn" data-view="EXPIRED">پایان‌یافته <span id="expired-count-badge" class="badge b-off hidden" style="margin-right:4px;">0</span></button>
             <button type="button" class="seg-btn" id="tab-trash-btn" data-view="TRASH">سطل زباله (۳۰ روزه) <span id="trash-count-badge" class="badge b-off hidden" style="margin-right:4px;">0</span></button>
           </div>
           <input id="adm-search" class="input" style="max-width:270px;" placeholder="جستجوی نام، آیدی تلگرام/شماره یا کد..." />
@@ -249,6 +258,12 @@
       }
       const now = Date.now();
       const activeList = list.filter(l => l.is_active && new Date(l.expires_at).getTime() > now);
+      const expiredCount = list.filter(l => new Date(l.expires_at).getTime() <= now).length;
+      const expBadge = document.getElementById('expired-count-badge');
+      if (expBadge) {
+        expBadge.textContent = String(expiredCount);
+        expBadge.classList.toggle('hidden', expiredCount === 0);
+      }
       const proMaxActive = activeList.filter(l => l.plan_tier === 'PROMAX').length;
       const proActive = activeList.filter(l => l.plan_tier === 'PRO').length;
       const trialActive = activeList.filter(l => l.plan_tier === 'TRIAL_AUTO' || l.is_trial).length;
@@ -314,9 +329,10 @@
           if (!inTrash) return false;
         } else {
           if (inTrash) return false;
-          if (adminState.filterView === 'PROMAX' && l.plan_tier !== 'PROMAX') return false;
-          if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
-          if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
+            if (adminState.filterView === 'PROMAX' && l.plan_tier !== 'PROMAX') return false;
+            if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
+            if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
+            if (adminState.filterView === 'EXPIRED' && new Date(l.expires_at).getTime() > Date.now()) return false;
         }
         if (q) {
           return (l.customer_name || '').toLowerCase().includes(q)
@@ -342,7 +358,8 @@
 
       document.getElementById('lic-tbody').innerHTML = rows.length ? rows.map(l => {
         const exp = new Date(l.expires_at);
-        const isExp = exp.getTime() <= Date.now();
+        const nowMs = Date.now();
+        const isExp = exp.getTime() <= nowMs;
         const tierBadge = l.plan_tier === 'PROMAX'
           ? '<span class="badge b-max">ProMax</span>'
           : (l.plan_tier === 'TRIAL_AUTO' || l.is_trial)
@@ -367,11 +384,22 @@
                 + '</div>';
             }).join('') + '</div>'
           : '<div class="muted" style="font-size:11px;">هنوز دستگاهی متصل نشده</div>';
-        const statusHtml = l.is_active && !isExp
-          ? '<span class="badge b-ok">فعال</span>'
-          : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>';
-        const delMs = l.deleted_at ? new Date(l.deleted_at).getTime() : Date.now();
-        const daysLeft = Math.max(0, 30 - Math.floor((Date.now() - delMs) / 86400000));
+        const remDays = Math.max(1, Math.ceil((exp.getTime() - nowMs) / 86400000));
+        const daysAgo = Math.max(0, Math.floor((nowMs - exp.getTime()) / 86400000));
+        let rowClass = 'row-active';
+        let statusHtml = '<span class="badge b-ok">فعال</span><div class="pos" style="font-size:11px;margin-top:3px;">' + remDays + ' روز مانده</div>';
+        if (!l.is_active) {
+          rowClass = 'row-blocked';
+          statusHtml = '<span class="badge b-off">مسدود (قطع دستی)</span>';
+        } else if (isExp) {
+          rowClass = 'row-expired';
+          statusHtml = '<span class="badge b-off">اشتراک پایان یافته</span><div class="neg" style="font-size:11px;margin-top:3px;">' + (daysAgo === 0 ? 'امروز پایان یافت' : daysAgo + ' روز پیش تمام شد') + '</div>';
+        } else if (remDays <= 2) {
+          rowClass = 'row-expiring';
+          statusHtml = '<span class="badge b-try">رو به اتمام</span><div style="font-size:11px;color:var(--warn);font-weight:700;margin-top:3px;">' + remDays + ' روز مانده</div>';
+        }
+        const delMs = l.deleted_at ? new Date(l.deleted_at).getTime() : nowMs;
+        const daysLeft = Math.max(0, 30 - Math.floor((nowMs - delMs) / 86400000));
         const delDateFa = l.deleted_at ? new Date(l.deleted_at).toLocaleDateString('fa-IR') : '—';
         const actionsHtml = isTrashView
           ? '<button type="button" class="btn btn-primary act-btn" data-act="RESTORE_LICENSE" data-id="' + esc(l.id) + '">بازیابی (ریکاوری)</button>'
@@ -382,12 +410,12 @@
             + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
             + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
             + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>';
-        return '<tr>'
+        return '<tr class="' + rowClass + '">'
           + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
           + '<td><strong>' + esc(l.customer_name) + '</strong>' + (l.notes ? '<div class="muted" style="color:var(--pro);">' + esc(l.notes) + '</div>' : '') + '<div class="muted">' + esc(l.plan_name) + '</div>' + (isTrashView ? '<div class="muted" style="color:var(--warn);">حذف‌شده: ' + esc(delDateFa) + ' · ' + daysLeft + ' روز تا حذف دائم</div>' : '') + '</td>'
           + '<td>' + tierBadge + '</td>'
           + '<td><span class="mono" style="font-weight:700;">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</span>' + devsHtml + '</td>'
-          + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
+          + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <div class="neg" style="font-size:11px;margin-top:2px;">(اشتراک پایان یافته)</div>' : '') + '</td>'
           + '<td>' + statusHtml + '</td>'
           + '<td class="row">' + actionsHtml + '</td>'
           + '</tr>';
