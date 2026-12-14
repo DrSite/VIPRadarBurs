@@ -326,7 +326,7 @@
           : '<span class="badge b-pro">Pro</span>';
         const isTrialTier = l.plan_tier === 'TRIAL_AUTO';
         const tierSelect = '<select class="btn tier-select" data-id="' + esc(l.id) + '" style="padding:7px 10px;">'
-          + (isTrialTier ? '<option value="" selected disabled>انتخاب سطح اشتراک...</option>' : '')
+          + '<option value="TRIAL_AUTO"' + (isTrialTier ? ' selected' : '') + '>تست ۷ روزه هوشمند</option>'
           + '<option value="PRO"' + (l.plan_tier === 'PRO' ? ' selected' : '') + '>سطح Pro (استاندارد)</option>'
           + '<option value="PROMAX"' + (l.plan_tier === 'PROMAX' ? ' selected' : '') + '>سطح ProMax (کامل)</option>'
           + '</select>';
