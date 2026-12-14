@@ -280,13 +280,12 @@
           <button type="button" class="chip-btn" data-preset="BUY_QUEUE">صف خرید</button>
           <button type="button" class="chip-btn" data-preset="ETF_GOLD_LEV">صندوق طلا و اهرمی</button>
           <button type="button" class="chip-btn" data-preset="ETF_NEG_BUBBLE">حباب منفی صندوق‌ها</button>
-          <button type="button" class="chip-btn" data-preset="ALL">کل بازار فعال</button>
         </div>
 
         <div id="promax-lock-card" class="card hidden" style="border-color:var(--warn);background:var(--warn-soft);margin-bottom:12px;">
           <strong style="color:var(--warn);font-size:14.5px;">بخش‌های «شکار لقمه آماده» و «سوپر فیلتر میکس» مخصوص اشتراک ProMax است</strong>
           <div class="muted" style="margin-top:4px;color:var(--ink);">
-            اشتراک فعلی شما در سطح <strong>Pro</strong> قرار دارد. سایر تب‌های اسکنر (کدبه‌کد، حجم مشکوک، تیک آخر بازار، جامانده صنعت، اردر ترس، P/E، پول هوشمند، قدرت خریدار، طلا/اهرمی، حباب منفی صندوق‌ها و کل بازار) برایتان باز هستند. برای فعال‌سازی میز شکار و سوپرفیلتر میکس به سطح <strong>ProMax</strong> ارتقا دهید: برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. آیدی تلگرام: VipRadarburs@
+            اشتراک فعلی شما در سطح <strong>Pro</strong> قرار دارد. سایر تب‌های اسکنر (کدبه‌کد، حجم مشکوک، تیک آخر بازار، جامانده صنعت، اردر ترس، مستعد رشد، P/E، ردپای ورود، پول هوشمند، قدرت خریدار، صف خرید، طلا/اهرمی و حباب منفی صندوق‌ها) برایتان باز هستند. برای فعال‌سازی میز شکار و سوپرفیلتر میکس به سطح <strong>ProMax</strong> ارتقا دهید: برای دریافت کد لایسنس اشتراک ماهانه با پشتیبانی در تماس باشید. آیدی تلگرام: VipRadarburs@
           </div>
         </div>
 
@@ -731,7 +730,8 @@
     }
 
     function getAllRows() {
-      return (state.snapshot && Array.isArray(state.snapshot.screenerItems)) ? state.snapshot.screenerItems : [];
+      const list = (state.snapshot && Array.isArray(state.snapshot.screenerItems)) ? state.snapshot.screenerItems : [];
+      return list.filter(r => r && r.ticker && !/[234۲۳۴]$/.test(String(r.ticker).trim()));
     }
 
     function renderTierBanner() {
@@ -917,13 +917,13 @@
     }
 
     function renderMetals() {
-      const rows = getAllRows().filter(r => r.isEtf && (r.commodityKind === 'GOLD' || r.commodityKind === 'SILVER' || r.commodityKind === 'LEVERAGED'));
+      const rows = getAllRows().filter(r => r.isEtf && (r.commodityKind === 'GOLD' || r.commodityKind === 'SILVER'));
       rows.sort((a, b) => Number(b.netRealMoneyTomanB || 0) - Number(a.netRealMoneyTomanB || 0));
       document.getElementById('metals-body').innerHTML = rows.length
         ? '<table><thead><tr><th>نماد</th><th>نوع</th><th>آخرین</th><th>NAV / حباب</th><th>قدرت خریدار</th><th>خالص پول</th><th>حکم</th></tr></thead><tbody>'
           + rows.map(r => '<tr class="sym-row" data-sym="' + esc(r.ticker) + '" style="cursor:pointer;">'
             + '<td><strong>' + esc(r.ticker) + '</strong></td>'
-            + '<td class="muted">' + (r.commodityKind === 'GOLD' ? 'طلا' : r.commodityKind === 'SILVER' ? 'نقره' : 'اهرمی') + '</td>'
+            + '<td class="muted">' + (r.commodityKind === 'GOLD' ? 'طلا' : 'نقره') + '</td>'
             + '<td class="mono">' + fmtNum(r.priceLast) + ' <span class="' + (r.lastPct >= 0 ? 'pos' : 'neg') + '">(' + Number(r.lastPct || 0).toFixed(2) + '%)</span></td>'
             + '<td class="mono">' + (r.nav ? fmtNum(r.nav) : '—') + (r.navBubblePct != null ? ' <span class="' + (r.navBubblePct <= 0 ? 'pos' : 'neg') + '">(' + r.navBubblePct + '%)</span>' : '') + '</td>'
             + '<td class="mono ' + (r.buyerPower >= 1.1 ? 'pos' : 'neg') + '">' + Number(r.buyerPower || 0).toFixed(2) + '</td>'
