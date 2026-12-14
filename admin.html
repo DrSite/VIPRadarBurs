@@ -178,8 +178,12 @@
             <button type="button" class="seg-btn" data-view="PROMAX">بخش ProMax (کامل)</button>
             <button type="button" class="seg-btn" data-view="PRO">بخش Pro (استاندارد)</button>
             <button type="button" class="seg-btn" data-view="TRIAL">تست‌های ۷ روزه رایگان</button>
+            <button type="button" class="seg-btn" id="tab-trash-btn" data-view="TRASH">سطل زباله (۳۰ روزه) <span id="trash-count-badge" class="badge b-off hidden" style="margin-right:4px;">0</span></button>
           </div>
           <input id="adm-search" class="input" style="max-width:270px;" placeholder="جستجوی نام، آیدی تلگرام/شماره یا کد..." />
+        </div>
+        <div id="trash-banner" class="hidden" style="margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);font-size:12.5px;font-weight:700;">
+          اشتراک‌های حذف‌شده به مدت ۳۰ روز با حفظ کامل تاریخ انقضا، وضعیت و دستگاه‌ها اینجا نگهداری می‌شوند و پس از ۳۰ روز خودکار پاک می‌شوند. برای برگرداندن هر اشتراک روی «بازیابی (ریکاوری)» بزنید.
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -235,7 +239,14 @@
     }
 
     function renderAnalytics() {
-      const list = adminState.licenses || [];
+      const allRaw = adminState.licenses || [];
+      const list = allRaw.filter(l => !l.deleted_at);
+      const trashCount = allRaw.length - list.length;
+      const trashBadge = document.getElementById('trash-count-badge');
+      if (trashBadge) {
+        trashBadge.textContent = String(trashCount);
+        trashBadge.classList.toggle('hidden', trashCount === 0);
+      }
       const now = Date.now();
       const activeList = list.filter(l => l.is_active && new Date(l.expires_at).getTime() > now);
       const proMaxActive = activeList.filter(l => l.plan_tier === 'PROMAX').length;
@@ -292,11 +303,21 @@
     }
 
     function renderLicensesTable() {
+      const isTrashView = adminState.filterView === 'TRASH';
+      const trashBanner = document.getElementById('trash-banner');
+      if (trashBanner) trashBanner.classList.toggle('hidden', !isTrashView);
+
       const q = adminState.searchQuery.trim().toLowerCase();
       let rows = (adminState.licenses || []).filter(l => {
-        if (adminState.filterView === 'PROMAX' && l.plan_tier !== 'PROMAX') return false;
-        if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
-        if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
+        const inTrash = !!l.deleted_at;
+        if (isTrashView) {
+          if (!inTrash) return false;
+        } else {
+          if (inTrash) return false;
+          if (adminState.filterView === 'PROMAX' && l.plan_tier !== 'PROMAX') return false;
+          if (adminState.filterView === 'PRO' && l.plan_tier !== 'PRO') return false;
+          if (adminState.filterView === 'TRIAL' && l.plan_tier !== 'TRIAL_AUTO' && !l.is_trial) return false;
+        }
         if (q) {
           return (l.customer_name || '').toLowerCase().includes(q)
             || (l.license_key || '').toLowerCase().includes(q)
@@ -304,6 +325,9 @@
         }
         return true;
       });
+      if (isTrashView) {
+        rows = rows.slice().sort((a, b) => new Date(b.deleted_at || 0).getTime() - new Date(a.deleted_at || 0).getTime());
+      }
 
       function formatDevLabel(raw) {
         const s = String(raw || '').trim();
@@ -343,23 +367,31 @@
                 + '</div>';
             }).join('') + '</div>'
           : '<div class="muted" style="font-size:11px;">هنوز دستگاهی متصل نشده</div>';
+        const statusHtml = l.is_active && !isExp
+          ? '<span class="badge b-ok">فعال</span>'
+          : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>';
+        const delMs = l.deleted_at ? new Date(l.deleted_at).getTime() : Date.now();
+        const daysLeft = Math.max(0, 30 - Math.floor((Date.now() - delMs) / 86400000));
+        const delDateFa = l.deleted_at ? new Date(l.deleted_at).toLocaleDateString('fa-IR') : '—';
+        const actionsHtml = isTrashView
+          ? '<button type="button" class="btn btn-primary act-btn" data-act="RESTORE_LICENSE" data-id="' + esc(l.id) + '">بازیابی (ریکاوری)</button>'
+            + '<button type="button" class="btn btn-danger purge-btn" data-id="' + esc(l.id) + '">حذف دائم</button>'
+          : tierSelect
+            + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="30" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
+            + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="90" data-id="' + esc(l.id) + '">+۹۰ روز</button>'
+            + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
+            + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
+            + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>';
         return '<tr>'
           + '<td class="mono" dir="ltr"><strong>' + esc(l.license_key) + '</strong></td>'
-          + '<td><strong>' + esc(l.customer_name) + '</strong>' + (l.notes ? '<div class="muted" style="color:var(--pro);">' + esc(l.notes) + '</div>' : '') + '<div class="muted">' + esc(l.plan_name) + '</div></td>'
+          + '<td><strong>' + esc(l.customer_name) + '</strong>' + (l.notes ? '<div class="muted" style="color:var(--pro);">' + esc(l.notes) + '</div>' : '') + '<div class="muted">' + esc(l.plan_name) + '</div>' + (isTrashView ? '<div class="muted" style="color:var(--warn);">حذف‌شده: ' + esc(delDateFa) + ' · ' + daysLeft + ' روز تا حذف دائم</div>' : '') + '</td>'
           + '<td>' + tierBadge + '</td>'
           + '<td><span class="mono" style="font-weight:700;">' + Number(l.devices_used || 0) + ' / ' + Number(l.max_devices || 2) + '</span>' + devsHtml + '</td>'
           + '<td>' + esc(exp.toLocaleDateString('fa-IR')) + (isExp ? ' <span class="neg">(منقضی)</span>' : '') + '</td>'
-          + '<td>' + (l.is_active && !isExp ? '<span class="badge b-ok">فعال</span>' : '<span class="badge b-off">' + (isExp ? 'منقضی' : 'مسدود') + '</span>') + '</td>'
-          + '<td class="row">'
-          + tierSelect
-          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="30" data-id="' + esc(l.id) + '">+۳۰ روز</button>'
-          + '<button type="button" class="btn act-btn" data-act="EXTEND_LICENSE" data-days="90" data-id="' + esc(l.id) + '">+۹۰ روز</button>'
-          + '<button type="button" class="btn act-btn" data-act="RESET_DEVICES" data-id="' + esc(l.id) + '">ریست دستگاه</button>'
-          + '<button type="button" class="btn act-btn" data-act="TOGGLE_LICENSE" data-id="' + esc(l.id) + '">' + (l.is_active ? 'قطع' : 'وصل') + '</button>'
-          + '<button type="button" class="btn btn-danger act-btn" data-act="DELETE_LICENSE" data-id="' + esc(l.id) + '">حذف</button>'
-          + '</td>'
+          + '<td>' + statusHtml + '</td>'
+          + '<td class="row">' + actionsHtml + '</td>'
           + '</tr>';
-      }).join('') : '<tr><td colspan="7" class="muted">لایسنسی در این بخش یافت نشد.</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="muted">' + (isTrashView ? 'سطل زباله خالی است.' : 'لایسنسی در این بخش یافت نشد.') + '</td></tr>';
 
       document.querySelectorAll('.tier-select').forEach(sel => {
         sel.addEventListener('change', async () => {
@@ -376,10 +408,34 @@
 
       document.querySelectorAll('.act-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
+          btn.disabled = true;
           await rpc('tablo_admin_action', {
             p_admin_secret: adminState.secret,
             p_action: btn.dataset.act,
             p_params: { id: btn.dataset.id, days: Number(btn.dataset.days || 30), planTier: btn.dataset.tier || 'PROMAX' }
+          });
+          await loadLicenses();
+        });
+      });
+
+      document.querySelectorAll('.purge-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (btn.dataset.armed !== '1') {
+            btn.dataset.armed = '1';
+            btn.textContent = 'تایید حذف دائم؟';
+            setTimeout(() => {
+              if (btn.isConnected && btn.dataset.armed === '1') {
+                btn.dataset.armed = '0';
+                btn.textContent = 'حذف دائم';
+              }
+            }, 4000);
+            return;
+          }
+          btn.disabled = true;
+          await rpc('tablo_admin_action', {
+            p_admin_secret: adminState.secret,
+            p_action: 'PURGE_LICENSE',
+            p_params: { id: btn.dataset.id }
           });
           await loadLicenses();
         });
