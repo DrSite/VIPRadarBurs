@@ -685,7 +685,14 @@
       const tp = r && r.tradePlan;
       if (!tp) return '';
       const ck = tp.checklist || {};
-      const boxCls = tp.isGoldenLaghmeh ? 'laghmeh-box golden' : 'laghmeh-box';
+      const buyAct = r && r.actionVerdict ? r.actionVerdict.buyAction : '';
+      const blocked = tp.entryAllowed === false
+        || (r && r.queueStatus === 'SELL_QUEUE' && r.queueAuth !== 'FEAR_ORDER_ABSORB')
+        || (r && r.queueStatus === 'BUY_QUEUE')
+        || buyAct === 'AVOID'
+        || Boolean(r && r.tech && r.tech.isOverextended);
+      const boxCls = blocked ? 'laghmeh-box' : (tp.isGoldenLaghmeh ? 'laghmeh-box golden' : 'laghmeh-box');
+      const boxStyle = blocked ? ' style="border-color:var(--danger);background:var(--danger-soft);"' : '';
       const rrCls = tp.rrRatio >= 1.75 ? 'pos' : tp.rrRatio < 1.3 ? 'neg' : '';
       const ticks = [
         { k: 'tabloBook', l: 'تابلو و ۵ سطر' },
@@ -694,6 +701,22 @@
         { k: 'techCandle', l: 'تکنیکال/کندل' },
         { k: 'rrOk', l: 'R:R ≥ ۱.۷۵' }
       ];
+      if (blocked) {
+        const reason = tp.blockReasonFa || (r && r.queueStatus === 'SELL_QUEUE' ? 'عدم ورود — صف فروش فعال است' : r && r.queueStatus === 'BUY_QUEUE' ? 'صف خرید قفل (در صورت باز شدن صف بررسی شود)' : 'در حال حاضر شرایط ورود تایید نشده است');
+        return '<div class="' + boxCls + '"' + boxStyle + '>'
+          + '<div class="neg" style="font-weight:800;font-size:12px;margin-bottom:6px;">' + esc(reason) + '</div>'
+          + '<div class="plan-grid">'
+          + '<div class="plan-cell"><span class="lbl">وضعیت ورود</span><strong class="neg">' + (r && r.queueStatus === 'BUY_QUEUE' ? 'صف خرید قفل' : 'عدم ورود') + '</strong></div>'
+          + '<div class="plan-cell"><span class="lbl">حمایت / حد خروج</span><strong class="mono neg" dir="ltr" style="display:inline-block;">' + fmtNum(tp.stopLoss) + ' (' + tp.stopLossPct + '%)</strong></div>'
+          + '<div class="plan-cell"><span class="lbl">مقاومت ۱</span><strong class="mono" dir="ltr" style="display:inline-block;">' + fmtNum(tp.target1) + ' (+' + tp.target1Pct + '%)</strong></div>'
+          + '<div class="plan-cell"><span class="lbl">مقاومت ۲ / R:R</span><strong class="mono" dir="ltr" style="display:inline-block;">' + fmtNum(tp.target2) + ' · 1:' + tp.rrRatio + '</strong></div>'
+          + '</div>'
+          + '<div class="check-row">'
+          + '<span class="badge b-sell">' + tp.checksPassed + '/۵ تیک (بدون سیگنال ورود)</span>'
+          + ticks.map(t => '<span class="chk-pill ' + (ck[t.k] ? 'ok' : '') + '">' + (ck[t.k] ? '✓ ' : '· ') + t.l + '</span>').join('')
+          + '</div>'
+          + '</div>';
+      }
       return '<div class="' + boxCls + '">'
         + '<div class="plan-grid">'
         + '<div class="plan-cell"><span class="lbl">محدوده ورود</span><strong class="mono pos" dir="ltr" style="display:inline-block;">' + fmtNum(tp.entryMin) + ' - ' + fmtNum(tp.entryMax) + '</strong></div>'
