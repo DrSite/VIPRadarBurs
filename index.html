@@ -710,6 +710,7 @@
 
     function renderSubBadgesHtml(r) {
       const tags = [];
+      if (r.queueStatus === 'SELL_QUEUE') tags.push('<span class="badge b-sell">صف فروش</span>');
       if (r.tradePlan && r.tradePlan.isGoldenLaghmeh) tags.push('<span class="badge b-buy">★ لقمه آماده طلایی</span>');
       if (r.tech && r.tech.isPreMoveSetup) tags.push('<span class="badge b-buy">شکار قبل حرکت</span>');
       if (r.tech && r.tech.isSqueezeReady && !r.tech.isOverextended) tags.push('<span class="badge b-hold">فشردگی فنر قیمت</span>');
@@ -1201,7 +1202,7 @@
 
       box.innerHTML =
         '<div class="row" style="justify-content:space-between;margin-bottom:10px;">'
-        + '<div class="row"><strong style="font-size:18px;">' + esc(sym.ticker) + '</strong> <span class="muted">(' + esc(sym.nameFa) + ' · ' + esc(sym.sectorName) + ')</span> ' + renderSubBadgesHtml(sym) + '</div>'
+        + '<div class="row"><strong style="font-size:18px;">' + esc(sym.ticker) + '</strong> <span class="muted">(' + esc(sym.nameFa) + ' · ' + esc(sym.sectorName) + ')</span> ' + (sym.queueStatus === 'BUY_QUEUE' ? '<span class="badge b-warn">صف خرید</span> ' : '') + renderSubBadgesHtml(sym) + '</div>'
         + '<div class="row"><span class="badge b-buy">' + esc(v.buyLabelFa || 'رصد') + '</span><span class="badge b-hold">' + esc(v.holderLabelFa || 'نگهداری') + '</span></div>'
         + '</div>'
         + renderSubTradePlanHtml(sym)
