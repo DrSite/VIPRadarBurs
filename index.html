@@ -94,6 +94,7 @@
     <div class="row">
       <span id="lic-badge" class="muted"></span>
       <button id="theme-btn" type="button" class="btn">تم مشکی</button>
+      <button id="auto-poll-btn" type="button" class="btn hidden" title="توقف یا ادامه بروزرسانی خودکار صفحه">خودکار: ۶۰ث</button>
       <button id="refresh-btn" type="button" class="btn hidden">بروزرسانی</button>
       <button id="logout-btn" type="button" class="btn btn-danger hidden">خروج</button>
     </div>
@@ -415,7 +416,9 @@
       techQuery: '',
       selectedSymbolTicker: '',
       holdings: ['عیار', 'اهرم'],
-      pollTimer: null
+      pollTimer: null,
+      autoPollEnabled: true,
+      pollRemainSec: 60
     };
 
     const PROMAX_PRESETS = new Set([
@@ -1171,7 +1174,7 @@
       const tbody = document.getElementById('tech-tbody');
       if (!all.length) {
         countEl.textContent = 'در انتظار دریافت اولین بسته اندیکاتورهای تکنیکال روزانه';
-        sumEl.innerHTML = '<div class="card" style="background:var(--warn-soft);border-color:var(--warn);margin-bottom:0;">دیتای تکنیکال در حال دریافت تدریجی از اکستنشن شخصی است — با اکستنشن نسخه ۲.۹.۱۱ یک بار ارسال فوری بزنید تا ایچیموکو، مکدی، RSI، کندل‌شناسی و پیوت فعال شوند.</div>';
+        sumEl.innerHTML = '<div class="card" style="background:var(--warn-soft);border-color:var(--warn);margin-bottom:0;">دیتای تکنیکال در حال دریافت تدریجی از اکستنشن شخصی است — با اکستنشن نسخه ۲.۹.۱۲ یک بار ارسال فوری بزنید تا ایچیموکو، مکدی، RSI، کندل‌شناسی و پیوت فعال شوند.</div>';
         tbody.innerHTML = '';
         return;
       }
@@ -1325,7 +1328,7 @@
           + '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">'
           + '<strong>برآیند چندروزه پول هوشمند و کدبه‌کد</strong>'
           + '<div class="row">'
-          + '<span class="badge b-buy">پول ۳روزه: ' + fmtMoney(fh.net3dB) + '</span>'
+          + '<span class="badge ' + (Number(fh.net3dB || 0) >= 0 ? 'b-buy' : 'b-sell') + '">پول ۳روزه: ' + fmtMoney(fh.net3dB) + '</span>'
           + '<span class="badge b-hold">پول ۵روزه: ' + fmtMoney(fh.net5dB) + ' (' + fh.posDays5 + ' روز مثبت)</span>'
           + '<span class="badge b-muted">قدرت ۳روزه: ' + esc(fh.pwr3d) + '</span>'
           + (fh.tabloDivBull ? '<span class="badge b-buy">واگرایی مثبت تابلویی</span>' : '')
@@ -1343,7 +1346,7 @@
         + '<div class="grid-4" style="margin-top:10px;">'
         + '<div class="card"><div class="stat-label">آخرین قیمت</div><div class="stat-val">' + fmtNum(sym.priceLast) + '</div><div class="muted">' + Number(sym.lastPct || 0).toFixed(2) + '%</div></div>'
         + '<div class="card"><div class="stat-label">قدرت خریدار' + (state.effectiveTier === 'PROMAX' ? ' · شکار' : '') + ' · اعتماد</div><div class="stat-val ' + (Number(sym.buyerPower || 0) >= 1.15 ? 'pos' : Number(sym.buyerPower || 0) < 0.85 ? 'neg' : '') + '">' + Number(sym.buyerPower || 0).toFixed(2) + '</div><div class="muted">' + (state.effectiveTier === 'PROMAX' ? ('شکار ' + Number(sym.sniperScore || 0) + ' · ') : '') + 'اعتماد ' + Number(sym.trustScore || 0) + '</div></div>'
-        + '<div class="card"><div class="stat-label">خالص پول حقیقی / حجم</div><div class="stat-val ' + (sym.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sym.netRealMoneyTomanB) + '</div><div class="muted">مبنا ' + (sym.baseVolFillPct || 100) + '% · ماه ' + (sym.volumeToAvg30 || 0) + 'x · شناور ' + (sym.freeFloatPct ? sym.freeFloatPct + '%' : '—') + '</div></div>'
+        + '<div class="card"><div class="stat-label">خالص پول حقیقی / حجم</div><div class="stat-val ' + (sym.netRealMoneyTomanB >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sym.netRealMoneyTomanB) + '</div><div class="muted">' + (sym.isEtf ? 'صندوق ETF' : ('مبنا ' + (sym.baseVolFillPct || 100) + '%')) + ' · ماه ' + (sym.volumeToAvg30 || 0) + 'x · شناور ' + (sym.freeFloatPct ? sym.freeFloatPct + '%' : '—') + '</div></div>'
         + '<div class="card"><div class="stat-label">' + (sym.isEtf ? 'NAV / حباب' : 'P/E نماد / گروه') + '</div><div class="stat-val">' + (sym.isEtf ? (sym.nav ? fmtNum(sym.nav) : '—') : (sym.pe || '—')) + '</div><div class="muted">' + (sym.isEtf ? ('حباب: ' + (sym.navBubblePct != null ? sym.navBubblePct + '%' : '—')) : ('گروه: ' + (sym.sectorPe || '—'))) + '</div></div>'
         + '</div>'
         + '<div class="card">'
@@ -1370,25 +1373,86 @@
       renderSymbolDetail();
     }
 
-    function getSmartPollIntervalMs() {
+    function renderActiveTabOnly() {
+      const sy = window.scrollY;
+      renderTierBanner();
+      renderOverview();
+      if (state.activeTab === 'signals') renderSignals();
+      else if (state.activeTab === 'sectors') renderSectors();
+      else if (state.activeTab === 'metals') renderMetals();
+      else if (state.activeTab === 'screener') renderScreener();
+      else if (state.activeTab === 'technical') renderTechnicals();
+      else if (state.activeTab === 'symbol') renderSymbolDetail();
+      try { window.scrollTo(0, sy); } catch {}
+    }
+
+    function isTehranMarketOpenNow() {
       const tehranMs = Date.now() + (3.5 * 3600000);
       const d = new Date(tehranMs);
       const day = d.getUTCDay();
       const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
-      const isMarketDay = (day === 6 || (day >= 0 && day <= 3));
-      const isMarketWindow = mins >= (8 * 60 + 45) && mins <= (18 * 60 + 20);
-      return (isMarketDay && isMarketWindow) ? 60000 : 300000;
+      return (day === 6 || (day >= 0 && day <= 3)) && mins >= (8 * 60 + 45) && mins <= (18 * 60 + 20);
+    }
+
+    function getSmartPollIntervalMs() {
+      return isTehranMarketOpenNow() ? 60000 : 300000;
+    }
+
+    function updateAutoPollBtnUi() {
+      const btn = document.getElementById('auto-poll-btn');
+      if (!btn) return;
+      if (!state.autoPollEnabled) {
+        btn.textContent = 'خودکار: متوقف';
+        btn.style.opacity = '0.72';
+      } else {
+        btn.textContent = 'خودکار: ' + Math.max(1, state.pollRemainSec) + 'ث';
+        btn.style.opacity = '';
+      }
     }
 
     function startSmartPolling() {
-      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
       if (!state.licenseKey) return;
-      state.pollTimer = setTimeout(async () => {
-        if (!document.hidden && state.licenseKey) {
+      state.pollRemainSec = Math.round(getSmartPollIntervalMs() / 1000);
+      updateAutoPollBtnUi();
+      state.pollTimer = setInterval(async () => {
+        if (!state.licenseKey) return;
+        updateLiveStatusBadge(getAllRows().length);
+        if (!state.autoPollEnabled || document.hidden) return;
+        state.pollRemainSec--;
+        if (state.pollRemainSec <= 0) {
+          state.pollRemainSec = Math.round(getSmartPollIntervalMs() / 1000);
           await fetchAndUpdate(false);
         }
-        startSmartPolling();
-      }, getSmartPollIntervalMs());
+        updateAutoPollBtnUi();
+      }, 1000);
+    }
+
+    function updateLiveStatusBadge(symbolCount) {
+      const statusEl = document.getElementById('live-status');
+      if (!statusEl || !state.licenseKey) return;
+      if (!state.publishedAt) {
+        statusEl.textContent = 'در انتظار اولین بسته دیتا...';
+        statusEl.className = 'badge b-warn';
+        return;
+      }
+      const pubMs = new Date(state.publishedAt).getTime();
+      let pubTime = 'نامشخص';
+      try { pubTime = new Date(pubMs).toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran' }); } catch { pubTime = new Date(pubMs).toLocaleTimeString('fa-IR'); }
+      const diffMin = Math.max(0, Math.floor((Date.now() - pubMs) / 60000));
+      const ageTxt = diffMin === 0 ? 'لحظه‌ای' : (diffMin + ' دقیقه پیش');
+      const cntTxt = symbolCount ? (' (' + symbolCount + ' نماد)') : '';
+      const marketOpen = isTehranMarketOpenNow();
+      if (marketOpen && diffMin >= 15) {
+        statusEl.textContent = 'تاخیر/آفلاین ناشر · آخرین ارسال: ' + pubTime + ' (' + ageTxt + ')' + cntTxt;
+        statusEl.className = 'badge b-sell';
+      } else if (marketOpen && diffMin >= 4) {
+        statusEl.textContent = 'تاخیر دیتا · آخرین ارسال: ' + pubTime + ' (' + ageTxt + ')' + cntTxt;
+        statusEl.className = 'badge b-warn';
+      } else {
+        statusEl.textContent = (marketOpen ? 'زنده · ' : 'بسته بازار · ') + 'آخرین ارسال: ' + pubTime + ' (' + ageTxt + ')' + cntTxt;
+        statusEl.className = 'badge b-buy';
+      }
     }
 
     async function fetchAndUpdate(showErrors) {
@@ -1424,20 +1488,20 @@
 
         document.getElementById('auth-gate').classList.add('hidden');
         document.getElementById('app-main').classList.remove('hidden');
+        document.getElementById('auto-poll-btn').classList.remove('hidden');
         document.getElementById('refresh-btn').classList.remove('hidden');
         document.getElementById('logout-btn').classList.remove('hidden');
 
-        const pubTime = state.publishedAt ? new Date(state.publishedAt).toLocaleTimeString('fa-IR') : 'نامشخص';
-        const statusEl = document.getElementById('live-status');
-        statusEl.textContent = 'زنده · آخرین بروزرسانی: ' + pubTime + ' (' + (res.symbolCount || 0) + ' نماد)';
-        statusEl.className = 'badge b-buy';
+        updateLiveStatusBadge(res.symbolCount || 0);
 
         const expFa = res.license && res.license.expiresAt ? new Date(res.license.expiresAt).toLocaleDateString('fa-IR') : '—';
         document.getElementById('lic-badge').textContent =
           state.effectiveTier + ' · انقضا ' + expFa + ' · دستگاه ' + res.license.devicesUsed + '/' + res.license.maxDevices;
 
-        if (!res.unchanged || !hadSnapshot) {
+        if (!hadSnapshot) {
           renderAll();
+        } else if (!res.unchanged) {
+          renderActiveTabOnly();
         } else {
           renderTierBanner();
         }
@@ -1453,10 +1517,11 @@
       state.snapshot = null;
       state.publishedAt = null;
       state.effectiveTier = 'PRO';
-      if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
       try { localStorage.removeItem('tablo_saved_license'); } catch {}
       document.getElementById('auth-gate').classList.remove('hidden');
       document.getElementById('app-main').classList.add('hidden');
+      document.getElementById('auto-poll-btn').classList.add('hidden');
       document.getElementById('refresh-btn').classList.add('hidden');
       document.getElementById('logout-btn').classList.add('hidden');
       document.getElementById('live-status').textContent = 'نیاز به ورود لایسنس';
@@ -1558,16 +1623,27 @@
         }
       }
 
-      document.getElementById('refresh-btn').addEventListener('click', () => fetchAndUpdate(true));
+      document.getElementById('auto-poll-btn').addEventListener('click', () => {
+        state.autoPollEnabled = !state.autoPollEnabled;
+        if (state.autoPollEnabled) state.pollRemainSec = Math.round(getSmartPollIntervalMs() / 1000);
+        updateAutoPollBtnUi();
+      });
+      document.getElementById('refresh-btn').addEventListener('click', async () => {
+        state.pollRemainSec = Math.round(getSmartPollIntervalMs() / 1000);
+        updateAutoPollBtnUi();
+        await fetchAndUpdate(true);
+      });
       document.getElementById('logout-btn').addEventListener('click', () => logout(''));
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
+          state.activeTab = tab;
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
           ['signals','sectors','metals','screener','technical','symbol'].forEach(t => {
             document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
           });
+          renderActiveTabOnly();
         });
       });
 
