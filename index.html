@@ -86,6 +86,13 @@
     html.dark .b-laggard { color: #c4b5fd; }
     .b-candle { background: rgba(6,182,212,0.14); color: #0e7490; }
     html.dark .b-candle { color: #67e8f9; }
+    .official-notice { background: var(--info-soft); border-bottom: 1px solid var(--info); color: var(--ink); font-size: 12.5px; line-height: 1.7; }
+    .official-notice-inner { max-width: 1240px; margin: 0 auto; padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .official-notice-body { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+    .official-notice-tag { font-weight: 800; color: var(--info); white-space: nowrap; }
+    .official-notice .notice-link { color: var(--info); font-weight: 800; text-decoration: underline; }
+    .official-notice-close { flex-shrink: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .official-notice-close:hover { color: var(--ink); border-color: var(--info); }
   </style>
 </head>
 <body>
@@ -105,6 +112,16 @@
       <button id="logout-btn" type="button" class="btn btn-danger hidden">خروج</button>
     </div>
   </header>
+
+  <div id="official-notice-bar" class="official-notice" role="status" data-notice-key="v1_nihfqw">
+    <div class="official-notice-inner">
+      <div class="official-notice-body">
+        <span class="official-notice-tag">اطلاعیه رسمی پشتیبانی:</span>
+        <span>اکانت اطلاع‌رسانی قبلی تلگرام (با نام Sadegh) به دلیل محدودیت‌های تلگرام غیرفعال شده و تمام پاسخ‌گویی‌ها به اکانت اصلی منتقل شده است. برای پشتیبانی، خرید و تمدید اشتراک لطفاً فقط به آیدی رسمی <a href="https://t.me/VipRadarburs" target="_blank" rel="noopener noreferrer" dir="ltr" class="notice-link">@VipRadarburs</a> پیام دهید؛ همه اشتراک‌ها و دوره‌های تست ۷ روزه بدون هیچ اختلالی فعال هستند.</span>
+      </div>
+      <button type="button" id="official-notice-close" class="official-notice-close" aria-label="بستن اطلاعیه">بستن ×</button>
+    </div>
+  </div>
 
   <!-- Gate / License Login -->
   <section id="auth-gate" class="login-wrap">
@@ -1769,6 +1786,21 @@
           document.getElementById('symbol-detail-box').innerHTML = '<div class="muted">نمادی با نام «' + esc(q) + '» در دیتای زنده امروز یافت نشد.</div>';
         }
       });
+
+      const noticeBar = document.getElementById('official-notice-bar');
+      const noticeClose = document.getElementById('official-notice-close');
+      if (noticeBar) {
+        const nKey = 'vipradar_notice_dismissed_' + (noticeBar.dataset.noticeKey || 'default');
+        try {
+          if (sessionStorage.getItem(nKey) === '1') noticeBar.classList.add('hidden');
+        } catch {}
+        if (noticeClose) {
+          noticeClose.addEventListener('click', () => {
+            noticeBar.classList.add('hidden');
+            try { sessionStorage.setItem(nKey, '1'); } catch {}
+          });
+        }
+      }
     });
   </script>
 </body>
